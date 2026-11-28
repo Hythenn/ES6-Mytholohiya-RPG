@@ -22,7 +22,4 @@ Desktop.ini
 # Browser test profiles and scratch scripts
 scratch/
 
-
-
-# antigravity rules
-.agents/rules/architecture.md
+README.md
