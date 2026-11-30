@@ -22,4 +22,15 @@ Desktop.ini
 # Browser test profiles and scratch scripts
 scratch/
 
+# Microsoft Access lock files
+*.laccdb
+
+# Node and Python build/cache artifacts
+node_modules/
+__pycache__/
+*.py[cod]
+
+# Generated runtime logs (preserve .gitkeep)
+www/logs/*.txt
+
 README.md

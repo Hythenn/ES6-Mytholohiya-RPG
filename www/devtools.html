@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mytholohiya RPG - Dev Tools</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <meta name="theme-color" content="#15171c" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main id="app-root" class="app-shell">
+    <header class="app-header">
+      <div class="app-title-group">
+        <h1>Mytholohiya Dev Tools</h1>
+        <span id="dt-mode-badge" class="state-badge">DETACHED WINDOW</span>
+        <span id="dt-game-state-badge" class="fk-badge">Game Tab: waiting...</span>
+        <span id="dt-fk-badge" class="fk-badge">SQLite: initializing...</span>
+      </div>
+      <nav class="app-nav">
+        <button type="button" id="dt-btn-sync-now">Sync Now</button>
+      </nav>
+    </header>
+    <section id="stage" class="app-stage"></section>
+  </main>
+  <script src="./vendor/sql.js/sql-wasm.js"></script>
+  <script type="module" src="./js/devtools/devtools_app.js"></script>
+</body>
+</html>

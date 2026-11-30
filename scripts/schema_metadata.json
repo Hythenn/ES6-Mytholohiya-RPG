@@ -1,0 +1,2748 @@
+{
+  "tables": {
+    "world_time_cycles": {
+      "category": "static",
+      "primary_keys": [
+        "time_of_day_key"
+      ],
+      "display_name_column": "display_name",
+      "columns": [
+        {
+          "name": "time_of_day_key",
+          "type": "TEXT",
+          "size": 16,
+          "required": true,
+          "id_domain": "WORLD_TIME_CYCLE"
+        },
+        {
+          "name": "display_name",
+          "type": "TEXT",
+          "size": 64,
+          "required": true
+        },
+        {
+          "name": "sort_order",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true
+        },
+        {
+          "name": "next_time_key",
+          "type": "TEXT",
+          "size": 16,
+          "required": false,
+          "id_domain": "WORLD_TIME_CYCLE"
+        },
+        {
+          "name": "time_tags",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        }
+      ]
+    },
+    "world_weathers": {
+      "category": "static",
+      "primary_keys": [
+        "weather_key"
+      ],
+      "display_name_column": "display_name",
+      "columns": [
+        {
+          "name": "weather_key",
+          "type": "TEXT",
+          "size": 24,
+          "required": true,
+          "id_domain": "WORLD_WEATHER"
+        },
+        {
+          "name": "display_name",
+          "type": "TEXT",
+          "size": 80,
+          "required": true
+        },
+        {
+          "name": "description_text_group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "is_id": true
+        },
+        {
+          "name": "base_weight",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 1,
+          "min": 0
+        },
+        {
+          "name": "sanity_modifier",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0
+        },
+        {
+          "name": "weather_tags",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        }
+      ]
+    },
+    "world_environments": {
+      "category": "static",
+      "primary_keys": [
+        "environment_key"
+      ],
+      "display_name_column": "display_name",
+      "columns": [
+        {
+          "name": "environment_key",
+          "type": "TEXT",
+          "size": 32,
+          "required": true,
+          "id_domain": "WORLD_ENVIRONMENT"
+        },
+        {
+          "name": "display_name",
+          "type": "TEXT",
+          "size": 80,
+          "required": true
+        },
+        {
+          "name": "description_text_group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "is_id": true
+        },
+        {
+          "name": "ambient_tags",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "default_weather",
+          "type": "TEXT",
+          "size": 24,
+          "required": false,
+          "id_domain": "WORLD_WEATHER"
+        }
+      ]
+    },
+    "factions": {
+      "category": "static",
+      "primary_keys": [
+        "group_id"
+      ],
+      "display_name_column": "display_name",
+      "columns": [
+        {
+          "name": "group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "FACTION"
+        },
+        {
+          "name": "display_name",
+          "type": "TEXT",
+          "size": 80,
+          "required": true
+        },
+        {
+          "name": "group_category",
+          "type": "TEXT",
+          "size": 32,
+          "required": true
+        },
+        {
+          "name": "region_origin",
+          "type": "TEXT",
+          "size": 48,
+          "required": false
+        },
+        {
+          "name": "default_standing",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0
+        },
+        {
+          "name": "description_text_group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "is_id": true
+        },
+        {
+          "name": "standing_thresholds",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "schema_status",
+          "type": "TEXT",
+          "size": 16,
+          "required": true,
+          "default": "DRAFT",
+          "enum_values": [
+            "DRAFT",
+            "PUBLISHED",
+            "DEPRECATED"
+          ]
+        },
+        {
+          "name": "dev_notes",
+          "type": "TEXT",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "rival_threshold_gap_pct",
+          "type": "DOUBLE",
+          "size": 0,
+          "required": false,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "rivalry_path_flags",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        }
+      ]
+    },
+    "faction_rivalry_stance_types": {
+      "category": "static",
+      "primary_keys": [
+        "stance_code"
+      ],
+      "display_name_column": "display_name",
+      "columns": [
+        {
+          "name": "stance_code",
+          "type": "TEXT",
+          "size": 32,
+          "required": true,
+          "id_domain": "RIVALRY_STANCE"
+        },
+        {
+          "name": "display_name",
+          "type": "TEXT",
+          "size": 64,
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "size": 0,
+          "required": false
+        }
+      ]
+    },
+    "story_arcs": {
+      "category": "static",
+      "primary_keys": [
+        "arc_id"
+      ],
+      "display_name_column": "internal_name",
+      "columns": [
+        {
+          "name": "arc_id",
+          "type": "TEXT",
+          "size": 48,
+          "required": true,
+          "id_domain": "STORY_ARC"
+        },
+        {
+          "name": "main_loop_id",
+          "type": "TEXT",
+          "size": 48,
+          "required": true,
+          "is_id": true
+        },
+        {
+          "name": "internal_name",
+          "type": "TEXT",
+          "size": 64,
+          "required": true
+        },
+        {
+          "name": "description_text_group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "is_id": true
+        },
+        {
+          "name": "min_encounter_count",
+          "type": "INTEGER",
+          "size": 0,
+          "required": false,
+          "min": 0
+        },
+        {
+          "name": "max_encounter_count",
+          "type": "INTEGER",
+          "size": 0,
+          "required": false,
+          "min": 0
+        },
+        {
+          "name": "default_environment",
+          "type": "TEXT",
+          "size": 32,
+          "required": true,
+          "id_domain": "WORLD_ENVIRONMENT"
+        },
+        {
+          "name": "arc_weight_multiplier",
+          "type": "DOUBLE",
+          "size": 0,
+          "required": false,
+          "default": 1,
+          "min": 0
+        },
+        {
+          "name": "is_enabled",
+          "type": "BOOLEAN",
+          "size": 0,
+          "required": true,
+          "default": 1
+        },
+        {
+          "name": "schema_status",
+          "type": "TEXT",
+          "size": 16,
+          "required": true,
+          "default": "DRAFT",
+          "enum_values": [
+            "DRAFT",
+            "PUBLISHED",
+            "DEPRECATED"
+          ]
+        },
+        {
+          "name": "dev_notes",
+          "type": "TEXT",
+          "size": 0,
+          "required": false
+        }
+      ]
+    },
+    "creatures": {
+      "category": "static",
+      "primary_keys": [
+        "creature_id"
+      ],
+      "display_name_column": "name",
+      "columns": [
+        {
+          "name": "creature_id",
+          "type": "TEXT",
+          "size": 48,
+          "required": true,
+          "id_domain": "CREATURE"
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "size": 64,
+          "required": true
+        },
+        {
+          "name": "subtitle_aliases",
+          "type": "TEXT",
+          "size": 128,
+          "required": false
+        },
+        {
+          "name": "region_origin",
+          "type": "TEXT",
+          "size": 64,
+          "required": true
+        },
+        {
+          "name": "creature_archetype",
+          "type": "TEXT",
+          "size": 32,
+          "required": true
+        },
+        {
+          "name": "elemental_domicile",
+          "type": "TEXT",
+          "size": 16,
+          "required": true
+        },
+        {
+          "name": "attitude",
+          "type": "TEXT",
+          "size": 16,
+          "required": true
+        },
+        {
+          "name": "base_threat_rating",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "min": 0
+        },
+        {
+          "name": "primary_checks",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "[]"
+        },
+        {
+          "name": "wards_and_counters",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "[]"
+        },
+        {
+          "name": "attributes_traits",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "[]"
+        },
+        {
+          "name": "director_tags",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "[]"
+        },
+        {
+          "name": "combat_profile_id",
+          "type": "TEXT",
+          "size": 48,
+          "required": false,
+          "is_id": true
+        },
+        {
+          "name": "lore_text_group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "is_id": true
+        },
+        {
+          "name": "primary_group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "id_domain": "FACTION"
+        },
+        {
+          "name": "schema_status",
+          "type": "TEXT",
+          "size": 16,
+          "required": true,
+          "default": "DRAFT",
+          "enum_values": [
+            "DRAFT",
+            "PUBLISHED",
+            "DEPRECATED"
+          ]
+        },
+        {
+          "name": "dev_notes",
+          "type": "TEXT",
+          "size": 0,
+          "required": false
+        }
+      ]
+    },
+    "items": {
+      "category": "static",
+      "primary_keys": [
+        "item_id"
+      ],
+      "display_name_column": "name",
+      "columns": [
+        {
+          "name": "item_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "ITEM"
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "size": 80,
+          "required": true
+        },
+        {
+          "name": "description_text_group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "is_id": true
+        },
+        {
+          "name": "item_category",
+          "type": "TEXT",
+          "size": 32,
+          "required": true
+        },
+        {
+          "name": "equip_slot",
+          "type": "TEXT",
+          "size": 24,
+          "required": false
+        },
+        {
+          "name": "base_value",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "max_stack",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 1,
+          "min": 1
+        },
+        {
+          "name": "default_flags",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "stat_modifiers",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "use_effect",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "schema_status",
+          "type": "TEXT",
+          "size": 16,
+          "required": true,
+          "default": "DRAFT",
+          "enum_values": [
+            "DRAFT",
+            "PUBLISHED",
+            "DEPRECATED"
+          ]
+        },
+        {
+          "name": "dev_notes",
+          "type": "TEXT",
+          "size": 0,
+          "required": false
+        }
+      ]
+    },
+    "character_backgrounds": {
+      "category": "static",
+      "primary_keys": [
+        "background_id"
+      ],
+      "display_name_column": "name",
+      "columns": [
+        {
+          "name": "background_id",
+          "type": "TEXT",
+          "size": 48,
+          "required": true,
+          "id_domain": "BACKGROUND"
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "size": 64,
+          "required": true
+        },
+        {
+          "name": "description_text_group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "is_id": true
+        },
+        {
+          "name": "base_hp",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "min": 1
+        },
+        {
+          "name": "base_coins",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "base_stats",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "{}"
+        },
+        {
+          "name": "starting_items",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "[]"
+        },
+        {
+          "name": "starting_tags",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "[]"
+        },
+        {
+          "name": "passive_trait_name",
+          "type": "TEXT",
+          "size": 64,
+          "required": true
+        },
+        {
+          "name": "passive_trait_effect",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "{}"
+        }
+      ]
+    },
+    "talents": {
+      "category": "static",
+      "primary_keys": [
+        "talent_id"
+      ],
+      "display_name_column": "name",
+      "columns": [
+        {
+          "name": "talent_id",
+          "type": "TEXT",
+          "size": 48,
+          "required": true,
+          "id_domain": "TALENT"
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "size": 64,
+          "required": true
+        },
+        {
+          "name": "description_text_group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "is_id": true
+        },
+        {
+          "name": "category",
+          "type": "TEXT",
+          "size": 24,
+          "required": true
+        },
+        {
+          "name": "stat_bonuses",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "{}"
+        },
+        {
+          "name": "passive_effects",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "[]"
+        },
+        {
+          "name": "granted_tags",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "[]"
+        },
+        {
+          "name": "schema_status",
+          "type": "TEXT",
+          "size": 16,
+          "required": true,
+          "default": "DRAFT",
+          "enum_values": [
+            "DRAFT",
+            "PUBLISHED",
+            "DEPRECATED"
+          ]
+        },
+        {
+          "name": "dev_notes",
+          "type": "TEXT",
+          "size": 0,
+          "required": false
+        }
+      ]
+    },
+    "shrine_boons": {
+      "category": "static",
+      "primary_keys": [
+        "boon_id"
+      ],
+      "display_name_column": "name",
+      "columns": [
+        {
+          "name": "boon_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "SHRINE_BOON"
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "size": 80,
+          "required": true
+        },
+        {
+          "name": "description_text_group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "is_id": true
+        },
+        {
+          "name": "coin_cost",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "sanity_cost",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "granted_tag",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "is_id": true
+        },
+        {
+          "name": "boon_effect",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "schema_status",
+          "type": "TEXT",
+          "size": 16,
+          "required": true,
+          "default": "DRAFT",
+          "enum_values": [
+            "DRAFT",
+            "PUBLISHED",
+            "DEPRECATED"
+          ]
+        },
+        {
+          "name": "dev_notes",
+          "type": "TEXT",
+          "size": 0,
+          "required": false
+        }
+      ]
+    },
+    "survival_conditions": {
+      "category": "static",
+      "primary_keys": [
+        "condition_id"
+      ],
+      "display_name_column": "name",
+      "columns": [
+        {
+          "name": "condition_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "SURVIVAL_CONDITION"
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "size": 80,
+          "required": true
+        },
+        {
+          "name": "description_text_group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "is_id": true
+        },
+        {
+          "name": "severity_cap",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 3,
+          "min": 1
+        },
+        {
+          "name": "tick_timing",
+          "type": "TEXT",
+          "size": 24,
+          "required": true
+        },
+        {
+          "name": "tick_effect",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "stat_penalties",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "cure_tags",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        }
+      ]
+    },
+    "encounters": {
+      "category": "static",
+      "primary_keys": [
+        "encounter_id"
+      ],
+      "display_name_column": null,
+      "columns": [
+        {
+          "name": "encounter_id",
+          "type": "TEXT",
+          "size": 48,
+          "required": true,
+          "id_domain": "ENCOUNTER"
+        },
+        {
+          "name": "arc_id",
+          "type": "TEXT",
+          "size": 48,
+          "required": false,
+          "id_domain": "STORY_ARC"
+        },
+        {
+          "name": "creature_id",
+          "type": "TEXT",
+          "size": 48,
+          "required": false,
+          "id_domain": "CREATURE"
+        },
+        {
+          "name": "root_state_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "id_domain": "ENCOUNTER_STATE"
+        },
+        {
+          "name": "hook_text_group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "is_id": true
+        },
+        {
+          "name": "is_global_random",
+          "type": "BOOLEAN",
+          "size": 0,
+          "required": true,
+          "default": 0
+        },
+        {
+          "name": "default_cooldown",
+          "type": "INTEGER",
+          "size": 0,
+          "required": false,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "min_encounter_count",
+          "type": "INTEGER",
+          "size": 0,
+          "required": false,
+          "min": 0
+        },
+        {
+          "name": "max_encounter_count",
+          "type": "INTEGER",
+          "size": 0,
+          "required": false,
+          "min": 0
+        },
+        {
+          "name": "location_label",
+          "type": "TEXT",
+          "size": 64,
+          "required": true
+        },
+        {
+          "name": "environment",
+          "type": "TEXT",
+          "size": 32,
+          "required": true
+        },
+        {
+          "name": "allowed_weathers",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "[]"
+        },
+        {
+          "name": "allowed_times_of_day",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "[]"
+        },
+        {
+          "name": "strict_atmosphere",
+          "type": "BOOLEAN",
+          "size": 0,
+          "required": true,
+          "default": 0
+        },
+        {
+          "name": "base_weight",
+          "type": "DOUBLE",
+          "size": 0,
+          "required": false,
+          "default": 1,
+          "min": 0
+        },
+        {
+          "name": "allowed_prior_statuses",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "[]"
+        },
+        {
+          "name": "required_world_tags",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "[]"
+        },
+        {
+          "name": "forbidden_world_tags",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "[]"
+        },
+        {
+          "name": "tag_weight_multipliers",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "{}"
+        },
+        {
+          "name": "sanity_weight_curve",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "{}"
+        },
+        {
+          "name": "initial_local_vars",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "{}"
+        },
+        {
+          "name": "environment_key",
+          "type": "TEXT",
+          "size": 32,
+          "required": false,
+          "id_domain": "WORLD_ENVIRONMENT"
+        },
+        {
+          "name": "primary_group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "id_domain": "FACTION"
+        },
+        {
+          "name": "schema_status",
+          "type": "TEXT",
+          "size": 16,
+          "required": true,
+          "default": "DRAFT",
+          "enum_values": [
+            "DRAFT",
+            "PUBLISHED",
+            "DEPRECATED"
+          ]
+        },
+        {
+          "name": "dev_notes",
+          "type": "TEXT",
+          "size": 0,
+          "required": false
+        }
+      ]
+    },
+    "encounter_states": {
+      "category": "static",
+      "primary_keys": [
+        "state_id"
+      ],
+      "display_name_column": null,
+      "columns": [
+        {
+          "name": "state_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "ENCOUNTER_STATE"
+        },
+        {
+          "name": "encounter_id",
+          "type": "TEXT",
+          "size": 48,
+          "required": true,
+          "id_domain": "ENCOUNTER"
+        },
+        {
+          "name": "state_type",
+          "type": "TEXT",
+          "size": 24,
+          "required": true
+        },
+        {
+          "name": "time_cost",
+          "type": "INTEGER",
+          "size": 0,
+          "required": false,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "weather_cost",
+          "type": "INTEGER",
+          "size": 0,
+          "required": false,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "exit_resolution_status",
+          "type": "TEXT",
+          "size": 24,
+          "required": false
+        },
+        {
+          "name": "exit_cooldown_override",
+          "type": "INTEGER",
+          "size": 0,
+          "required": false,
+          "min": 0
+        },
+        {
+          "name": "exit_weight_override",
+          "type": "DOUBLE",
+          "size": 0,
+          "required": false,
+          "min": 0
+        },
+        {
+          "name": "combat_config",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "pressure_seconds",
+          "type": "DOUBLE",
+          "size": 0,
+          "required": false,
+          "min_exclusive": 0
+        },
+        {
+          "name": "on_timeout_state_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "id_domain": "ENCOUNTER_STATE"
+        },
+        {
+          "name": "environment_override",
+          "type": "TEXT",
+          "size": 32,
+          "required": false,
+          "id_domain": "WORLD_ENVIRONMENT"
+        },
+        {
+          "name": "weather_override",
+          "type": "TEXT",
+          "size": 24,
+          "required": false,
+          "id_domain": "WORLD_WEATHER"
+        },
+        {
+          "name": "narrative_text_group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "is_id": true
+        },
+        {
+          "name": "passive_text_group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "is_id": true
+        },
+        {
+          "name": "on_enter_passive_check",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "on_enter_local_mutations",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "on_enter_payload",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        }
+      ]
+    },
+    "encounter_transitions": {
+      "category": "static",
+      "primary_keys": [
+        "transition_id"
+      ],
+      "display_name_column": null,
+      "columns": [
+        {
+          "name": "transition_id",
+          "type": "TEXT",
+          "size": 80,
+          "required": true,
+          "id_domain": "ENCOUNTER_TRANSITION"
+        },
+        {
+          "name": "source_state_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "ENCOUNTER_STATE"
+        },
+        {
+          "name": "trigger_mode",
+          "type": "TEXT",
+          "size": 24,
+          "required": true
+        },
+        {
+          "name": "sort_order",
+          "type": "INTEGER",
+          "size": 0,
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "choice_text",
+          "type": "TEXT",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "complexity",
+          "type": "TEXT",
+          "size": 16,
+          "required": true
+        },
+        {
+          "name": "local_var_conditions",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "world_tag_conditions",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "item_conditions",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "skill_check",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "allowed_consumables",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "[]"
+        },
+        {
+          "name": "consumable_effects",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "{}"
+        },
+        {
+          "name": "outcome_text_group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "is_id": true
+        },
+        {
+          "name": "on_success_target_state_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "id_domain": "ENCOUNTER_STATE"
+        },
+        {
+          "name": "on_fail_target_state_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "id_domain": "ENCOUNTER_STATE"
+        },
+        {
+          "name": "on_success_local_mutations",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "on_fail_local_mutations",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "on_success_payload",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "on_fail_payload",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        }
+      ]
+    },
+    "faction_rivalries": {
+      "category": "static",
+      "primary_keys": [
+        "rivalry_id"
+      ],
+      "display_name_column": null,
+      "columns": [
+        {
+          "name": "rivalry_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "RIVALRY"
+        },
+        {
+          "name": "faction_a_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "FACTION"
+        },
+        {
+          "name": "faction_b_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "FACTION"
+        },
+        {
+          "name": "proximity_gap_pct",
+          "type": "DOUBLE",
+          "size": 0,
+          "required": true,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "rivalry_event_encounter_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "id_domain": "ENCOUNTER"
+        },
+        {
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "size": 0,
+          "required": true,
+          "default": 1
+        }
+      ]
+    },
+    "faction_rivalry_stances": {
+      "category": "static",
+      "primary_keys": [
+        "rivalry_id",
+        "stance_code"
+      ],
+      "display_name_column": null,
+      "columns": [
+        {
+          "name": "rivalry_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "RIVALRY"
+        },
+        {
+          "name": "stance_code",
+          "type": "TEXT",
+          "size": 32,
+          "required": true,
+          "id_domain": "RIVALRY_STANCE"
+        }
+      ]
+    },
+    "player_profiles": {
+      "category": "runtime",
+      "primary_keys": [
+        "profile_id"
+      ],
+      "display_name_column": "profile_name",
+      "columns": [
+        {
+          "name": "profile_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "PROFILE"
+        },
+        {
+          "name": "profile_name",
+          "type": "TEXT",
+          "size": 80,
+          "required": true
+        },
+        {
+          "name": "total_runs_played",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "last_played_at",
+          "type": "TEXT",
+          "size": 0,
+          "required": false
+        }
+      ]
+    },
+    "character_runs": {
+      "category": "runtime",
+      "primary_keys": [
+        "run_id"
+      ],
+      "display_name_column": "character_name",
+      "columns": [
+        {
+          "name": "run_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "RUN"
+        },
+        {
+          "name": "character_name",
+          "type": "TEXT",
+          "size": 32,
+          "required": true
+        },
+        {
+          "name": "background_id",
+          "type": "TEXT",
+          "size": 48,
+          "required": true,
+          "id_domain": "BACKGROUND"
+        },
+        {
+          "name": "difficulty",
+          "type": "TEXT",
+          "size": 16,
+          "required": true,
+          "default": "NORMAL"
+        },
+        {
+          "name": "roll_penalty",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0
+        },
+        {
+          "name": "encounter_count",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "current_time_of_day",
+          "type": "TEXT",
+          "size": 16,
+          "required": true,
+          "id_domain": "WORLD_TIME_CYCLE"
+        },
+        {
+          "name": "time_accumulator",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "current_weather",
+          "type": "TEXT",
+          "size": 24,
+          "required": true,
+          "id_domain": "WORLD_WEATHER"
+        },
+        {
+          "name": "weather_accumulator",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "weather_threshold",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 10,
+          "min": 1
+        },
+        {
+          "name": "active_encounter_id",
+          "type": "TEXT",
+          "size": 48,
+          "required": false,
+          "id_domain": "ENCOUNTER"
+        },
+        {
+          "name": "active_state_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "id_domain": "ENCOUNTER_STATE"
+        },
+        {
+          "name": "active_local_vars",
+          "type": "MEMO",
+          "size": 0,
+          "required": true,
+          "default": "{}"
+        },
+        {
+          "name": "hp_current",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "min": 0
+        },
+        {
+          "name": "hp_max",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "min": 1
+        },
+        {
+          "name": "remnants",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "spirit_threat",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "stat_str",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true
+        },
+        {
+          "name": "stat_dex",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true
+        },
+        {
+          "name": "stat_con",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true
+        },
+        {
+          "name": "stat_int",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true
+        },
+        {
+          "name": "stat_wis",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true
+        },
+        {
+          "name": "stat_cha",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true
+        },
+        {
+          "name": "current_environment_key",
+          "type": "TEXT",
+          "size": 32,
+          "required": false,
+          "id_domain": "WORLD_ENVIRONMENT"
+        },
+        {
+          "name": "profile_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "id_domain": "PROFILE"
+        }
+      ]
+    },
+    "codex_creatures": {
+      "category": "runtime",
+      "primary_keys": [
+        "profile_id",
+        "creature_id"
+      ],
+      "display_name_column": null,
+      "columns": [
+        {
+          "name": "profile_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "PROFILE"
+        },
+        {
+          "name": "creature_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "CREATURE"
+        },
+        {
+          "name": "discovery_state",
+          "type": "TEXT",
+          "size": 24,
+          "required": true
+        },
+        {
+          "name": "times_encountered",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "times_resolved",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "unlocked_lore_flags",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "first_seen_run_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "id_domain": "RUN"
+        },
+        {
+          "name": "last_updated_at",
+          "type": "TEXT",
+          "size": 0,
+          "required": false
+        }
+      ]
+    },
+    "run_faction_reputations": {
+      "category": "runtime",
+      "primary_keys": [
+        "run_id",
+        "group_id"
+      ],
+      "display_name_column": null,
+      "columns": [
+        {
+          "name": "run_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "RUN"
+        },
+        {
+          "name": "group_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "FACTION"
+        },
+        {
+          "name": "current_standing",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0
+        },
+        {
+          "name": "reputation_tier",
+          "type": "TEXT",
+          "size": 24,
+          "required": true
+        },
+        {
+          "name": "last_changed_encounter_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": false,
+          "id_domain": "ENCOUNTER"
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "size": 0,
+          "required": false
+        },
+        {
+          "name": "rivalry_stance",
+          "type": "TEXT",
+          "size": 32,
+          "required": false,
+          "id_domain": "RIVALRY_STANCE"
+        },
+        {
+          "name": "marked_enemy_by_rivalry",
+          "type": "BOOLEAN",
+          "size": 0,
+          "required": true,
+          "default": 0
+        }
+      ]
+    },
+    "run_talents": {
+      "category": "runtime",
+      "primary_keys": [
+        "run_id",
+        "talent_id"
+      ],
+      "display_name_column": null,
+      "columns": [
+        {
+          "name": "run_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "RUN"
+        },
+        {
+          "name": "talent_id",
+          "type": "TEXT",
+          "size": 48,
+          "required": true,
+          "id_domain": "TALENT"
+        },
+        {
+          "name": "source_type",
+          "type": "TEXT",
+          "size": 24,
+          "required": true
+        },
+        {
+          "name": "acquired_at_encounter",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        }
+      ]
+    },
+    "run_inventory": {
+      "category": "runtime",
+      "primary_keys": [
+        "instance_id"
+      ],
+      "display_name_column": null,
+      "columns": [
+        {
+          "name": "instance_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "INVENTORY_INSTANCE"
+        },
+        {
+          "name": "run_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "RUN"
+        },
+        {
+          "name": "item_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "ITEM"
+        },
+        {
+          "name": "quantity",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 1,
+          "min": 1
+        },
+        {
+          "name": "is_equipped",
+          "type": "BOOLEAN",
+          "size": 0,
+          "required": true,
+          "default": 0
+        },
+        {
+          "name": "equipped_slot",
+          "type": "TEXT",
+          "size": 24,
+          "required": false
+        },
+        {
+          "name": "item_flags",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "custom_state",
+          "type": "MEMO",
+          "size": 0,
+          "required": false
+        }
+      ]
+    },
+    "run_conditions": {
+      "category": "runtime",
+      "primary_keys": [
+        "run_id",
+        "condition_id",
+        "body_part"
+      ],
+      "display_name_column": null,
+      "columns": [
+        {
+          "name": "run_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "RUN"
+        },
+        {
+          "name": "condition_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "SURVIVAL_CONDITION"
+        },
+        {
+          "name": "body_part",
+          "type": "TEXT",
+          "size": 32,
+          "required": true
+        },
+        {
+          "name": "severity",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 1,
+          "min": 1
+        },
+        {
+          "name": "applied_at_encounter",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "remaining_ttl",
+          "type": "INTEGER",
+          "size": 0,
+          "required": false,
+          "min": 0
+        }
+      ]
+    },
+    "run_world_tags": {
+      "category": "runtime",
+      "primary_keys": [
+        "run_id",
+        "tag_key"
+      ],
+      "display_name_column": null,
+      "columns": [
+        {
+          "name": "run_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "RUN"
+        },
+        {
+          "name": "tag_key",
+          "type": "TEXT",
+          "size": 48,
+          "required": true,
+          "id_domain": "WORLD_TAG"
+        },
+        {
+          "name": "is_permanent",
+          "type": "BOOLEAN",
+          "size": 0,
+          "required": true,
+          "default": 0
+        },
+        {
+          "name": "remaining_encounters",
+          "type": "INTEGER",
+          "size": 0,
+          "required": false,
+          "min": 0
+        },
+        {
+          "name": "max_ttl",
+          "type": "INTEGER",
+          "size": 0,
+          "required": false,
+          "min": 1
+        },
+        {
+          "name": "refresh_policy",
+          "type": "TEXT",
+          "size": 24,
+          "required": true
+        },
+        {
+          "name": "source_encounter_id",
+          "type": "TEXT",
+          "size": 48,
+          "required": false,
+          "id_domain": "ENCOUNTER"
+        }
+      ]
+    },
+    "run_encounter_history": {
+      "category": "runtime",
+      "primary_keys": [
+        "run_id",
+        "encounter_id"
+      ],
+      "display_name_column": null,
+      "columns": [
+        {
+          "name": "run_id",
+          "type": "TEXT",
+          "size": 64,
+          "required": true,
+          "id_domain": "RUN"
+        },
+        {
+          "name": "encounter_id",
+          "type": "TEXT",
+          "size": 48,
+          "required": true,
+          "id_domain": "ENCOUNTER"
+        },
+        {
+          "name": "resolution_status",
+          "type": "TEXT",
+          "size": 24,
+          "required": true
+        },
+        {
+          "name": "times_entered",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 1,
+          "min": 1
+        },
+        {
+          "name": "last_encounter_count",
+          "type": "INTEGER",
+          "size": 0,
+          "required": true,
+          "default": 0,
+          "min": 0
+        },
+        {
+          "name": "custom_cooldown",
+          "type": "INTEGER",
+          "size": 0,
+          "required": false,
+          "min": 0
+        },
+        {
+          "name": "weight_multiplier_override",
+          "type": "DOUBLE",
+          "size": 0,
+          "required": true,
+          "default": 1,
+          "min": 0
+        }
+      ]
+    }
+  },
+  "relations": [
+    {
+      "name": "fk_world_time_cycles_next_time_key_to_world_time_cycles",
+      "parent_table": "world_time_cycles",
+      "child_table": "world_time_cycles",
+      "fields": [
+        {
+          "parent_col": "time_of_day_key",
+          "child_col": "next_time_key"
+        }
+      ],
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE",
+      "deferrable": true
+    },
+    {
+      "name": "fk_world_environments_default_weather_to_world_weathers",
+      "parent_table": "world_weathers",
+      "child_table": "world_environments",
+      "fields": [
+        {
+          "parent_col": "weather_key",
+          "child_col": "default_weather"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_story_arcs_default_environment_to_world_environments",
+      "parent_table": "world_environments",
+      "child_table": "story_arcs",
+      "fields": [
+        {
+          "parent_col": "environment_key",
+          "child_col": "default_environment"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_creatures_primary_group_id_to_factions",
+      "parent_table": "factions",
+      "child_table": "creatures",
+      "fields": [
+        {
+          "parent_col": "group_id",
+          "child_col": "primary_group_id"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_encounters_arc_id_to_story_arcs",
+      "parent_table": "story_arcs",
+      "child_table": "encounters",
+      "fields": [
+        {
+          "parent_col": "arc_id",
+          "child_col": "arc_id"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_encounters_creature_id_to_creatures",
+      "parent_table": "creatures",
+      "child_table": "encounters",
+      "fields": [
+        {
+          "parent_col": "creature_id",
+          "child_col": "creature_id"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_encounters_environment_key_to_world_environments",
+      "parent_table": "world_environments",
+      "child_table": "encounters",
+      "fields": [
+        {
+          "parent_col": "environment_key",
+          "child_col": "environment_key"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_encounters_primary_group_id_to_factions",
+      "parent_table": "factions",
+      "child_table": "encounters",
+      "fields": [
+        {
+          "parent_col": "group_id",
+          "child_col": "primary_group_id"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_encounters_encounter_id_root_state_id_to_encounter_states",
+      "parent_table": "encounter_states",
+      "child_table": "encounters",
+      "fields": [
+        {
+          "parent_col": "encounter_id",
+          "child_col": "encounter_id"
+        },
+        {
+          "parent_col": "state_id",
+          "child_col": "root_state_id"
+        }
+      ],
+      "on_delete": "NO ACTION",
+      "on_update": "NO ACTION",
+      "deferrable": true
+    },
+    {
+      "name": "fk_encounter_states_encounter_id_to_encounters",
+      "parent_table": "encounters",
+      "child_table": "encounter_states",
+      "fields": [
+        {
+          "parent_col": "encounter_id",
+          "child_col": "encounter_id"
+        }
+      ],
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_encounter_states_encounter_id_on_timeout_state_id_to_encounter_states",
+      "parent_table": "encounter_states",
+      "child_table": "encounter_states",
+      "fields": [
+        {
+          "parent_col": "encounter_id",
+          "child_col": "encounter_id"
+        },
+        {
+          "parent_col": "state_id",
+          "child_col": "on_timeout_state_id"
+        }
+      ],
+      "on_delete": "NO ACTION",
+      "on_update": "NO ACTION",
+      "deferrable": true
+    },
+    {
+      "name": "fk_encounter_states_environment_override_to_world_environments",
+      "parent_table": "world_environments",
+      "child_table": "encounter_states",
+      "fields": [
+        {
+          "parent_col": "environment_key",
+          "child_col": "environment_override"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_encounter_states_weather_override_to_world_weathers",
+      "parent_table": "world_weathers",
+      "child_table": "encounter_states",
+      "fields": [
+        {
+          "parent_col": "weather_key",
+          "child_col": "weather_override"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_encounter_transitions_source_state_id_to_encounter_states",
+      "parent_table": "encounter_states",
+      "child_table": "encounter_transitions",
+      "fields": [
+        {
+          "parent_col": "state_id",
+          "child_col": "source_state_id"
+        }
+      ],
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_encounter_transitions_on_success_target_state_id_to_encounter_states",
+      "parent_table": "encounter_states",
+      "child_table": "encounter_transitions",
+      "fields": [
+        {
+          "parent_col": "state_id",
+          "child_col": "on_success_target_state_id"
+        }
+      ],
+      "on_delete": "NO ACTION",
+      "on_update": "NO ACTION",
+      "deferrable": true
+    },
+    {
+      "name": "fk_encounter_transitions_on_fail_target_state_id_to_encounter_states",
+      "parent_table": "encounter_states",
+      "child_table": "encounter_transitions",
+      "fields": [
+        {
+          "parent_col": "state_id",
+          "child_col": "on_fail_target_state_id"
+        }
+      ],
+      "on_delete": "NO ACTION",
+      "on_update": "NO ACTION",
+      "deferrable": true
+    },
+    {
+      "name": "fk_faction_rivalries_faction_a_id_to_factions",
+      "parent_table": "factions",
+      "child_table": "faction_rivalries",
+      "fields": [
+        {
+          "parent_col": "group_id",
+          "child_col": "faction_a_id"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_faction_rivalries_faction_b_id_to_factions",
+      "parent_table": "factions",
+      "child_table": "faction_rivalries",
+      "fields": [
+        {
+          "parent_col": "group_id",
+          "child_col": "faction_b_id"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_faction_rivalries_rivalry_event_encounter_id_to_encounters",
+      "parent_table": "encounters",
+      "child_table": "faction_rivalries",
+      "fields": [
+        {
+          "parent_col": "encounter_id",
+          "child_col": "rivalry_event_encounter_id"
+        }
+      ],
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_faction_rivalry_stances_rivalry_id_to_faction_rivalries",
+      "parent_table": "faction_rivalries",
+      "child_table": "faction_rivalry_stances",
+      "fields": [
+        {
+          "parent_col": "rivalry_id",
+          "child_col": "rivalry_id"
+        }
+      ],
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_faction_rivalry_stances_stance_code_to_faction_rivalry_stance_types",
+      "parent_table": "faction_rivalry_stance_types",
+      "child_table": "faction_rivalry_stances",
+      "fields": [
+        {
+          "parent_col": "stance_code",
+          "child_col": "stance_code"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_character_runs_profile_id_to_player_profiles",
+      "parent_table": "player_profiles",
+      "child_table": "character_runs",
+      "fields": [
+        {
+          "parent_col": "profile_id",
+          "child_col": "profile_id"
+        }
+      ],
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_character_runs_background_id_to_character_backgrounds",
+      "parent_table": "character_backgrounds",
+      "child_table": "character_runs",
+      "fields": [
+        {
+          "parent_col": "background_id",
+          "child_col": "background_id"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_character_runs_current_time_of_day_to_world_time_cycles",
+      "parent_table": "world_time_cycles",
+      "child_table": "character_runs",
+      "fields": [
+        {
+          "parent_col": "time_of_day_key",
+          "child_col": "current_time_of_day"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_character_runs_current_weather_to_world_weathers",
+      "parent_table": "world_weathers",
+      "child_table": "character_runs",
+      "fields": [
+        {
+          "parent_col": "weather_key",
+          "child_col": "current_weather"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_character_runs_current_environment_key_to_world_environments",
+      "parent_table": "world_environments",
+      "child_table": "character_runs",
+      "fields": [
+        {
+          "parent_col": "environment_key",
+          "child_col": "current_environment_key"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_character_runs_active_encounter_id_to_encounters",
+      "parent_table": "encounters",
+      "child_table": "character_runs",
+      "fields": [
+        {
+          "parent_col": "encounter_id",
+          "child_col": "active_encounter_id"
+        }
+      ],
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_character_runs_active_encounter_id_active_state_id_to_encounter_states",
+      "parent_table": "encounter_states",
+      "child_table": "character_runs",
+      "fields": [
+        {
+          "parent_col": "encounter_id",
+          "child_col": "active_encounter_id"
+        },
+        {
+          "parent_col": "state_id",
+          "child_col": "active_state_id"
+        }
+      ],
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_codex_creatures_profile_id_to_player_profiles",
+      "parent_table": "player_profiles",
+      "child_table": "codex_creatures",
+      "fields": [
+        {
+          "parent_col": "profile_id",
+          "child_col": "profile_id"
+        }
+      ],
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_codex_creatures_creature_id_to_creatures",
+      "parent_table": "creatures",
+      "child_table": "codex_creatures",
+      "fields": [
+        {
+          "parent_col": "creature_id",
+          "child_col": "creature_id"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_codex_creatures_first_seen_run_id_to_character_runs",
+      "parent_table": "character_runs",
+      "child_table": "codex_creatures",
+      "fields": [
+        {
+          "parent_col": "run_id",
+          "child_col": "first_seen_run_id"
+        }
+      ],
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_run_faction_reputations_run_id_to_character_runs",
+      "parent_table": "character_runs",
+      "child_table": "run_faction_reputations",
+      "fields": [
+        {
+          "parent_col": "run_id",
+          "child_col": "run_id"
+        }
+      ],
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_run_faction_reputations_group_id_to_factions",
+      "parent_table": "factions",
+      "child_table": "run_faction_reputations",
+      "fields": [
+        {
+          "parent_col": "group_id",
+          "child_col": "group_id"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_run_faction_reputations_last_changed_encounter_id_to_encounters",
+      "parent_table": "encounters",
+      "child_table": "run_faction_reputations",
+      "fields": [
+        {
+          "parent_col": "encounter_id",
+          "child_col": "last_changed_encounter_id"
+        }
+      ],
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_run_faction_reputations_rivalry_stance_to_faction_rivalry_stance_types",
+      "parent_table": "faction_rivalry_stance_types",
+      "child_table": "run_faction_reputations",
+      "fields": [
+        {
+          "parent_col": "stance_code",
+          "child_col": "rivalry_stance"
+        }
+      ],
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_run_talents_run_id_to_character_runs",
+      "parent_table": "character_runs",
+      "child_table": "run_talents",
+      "fields": [
+        {
+          "parent_col": "run_id",
+          "child_col": "run_id"
+        }
+      ],
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_run_talents_talent_id_to_talents",
+      "parent_table": "talents",
+      "child_table": "run_talents",
+      "fields": [
+        {
+          "parent_col": "talent_id",
+          "child_col": "talent_id"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_run_inventory_run_id_to_character_runs",
+      "parent_table": "character_runs",
+      "child_table": "run_inventory",
+      "fields": [
+        {
+          "parent_col": "run_id",
+          "child_col": "run_id"
+        }
+      ],
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_run_inventory_item_id_to_items",
+      "parent_table": "items",
+      "child_table": "run_inventory",
+      "fields": [
+        {
+          "parent_col": "item_id",
+          "child_col": "item_id"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_run_conditions_run_id_to_character_runs",
+      "parent_table": "character_runs",
+      "child_table": "run_conditions",
+      "fields": [
+        {
+          "parent_col": "run_id",
+          "child_col": "run_id"
+        }
+      ],
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_run_conditions_condition_id_to_survival_conditions",
+      "parent_table": "survival_conditions",
+      "child_table": "run_conditions",
+      "fields": [
+        {
+          "parent_col": "condition_id",
+          "child_col": "condition_id"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_run_world_tags_run_id_to_character_runs",
+      "parent_table": "character_runs",
+      "child_table": "run_world_tags",
+      "fields": [
+        {
+          "parent_col": "run_id",
+          "child_col": "run_id"
+        }
+      ],
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_run_world_tags_source_encounter_id_to_encounters",
+      "parent_table": "encounters",
+      "child_table": "run_world_tags",
+      "fields": [
+        {
+          "parent_col": "encounter_id",
+          "child_col": "source_encounter_id"
+        }
+      ],
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_run_encounter_history_run_id_to_character_runs",
+      "parent_table": "character_runs",
+      "child_table": "run_encounter_history",
+      "fields": [
+        {
+          "parent_col": "run_id",
+          "child_col": "run_id"
+        }
+      ],
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE",
+      "deferrable": false
+    },
+    {
+      "name": "fk_run_encounter_history_encounter_id_to_encounters",
+      "parent_table": "encounters",
+      "child_table": "run_encounter_history",
+      "fields": [
+        {
+          "parent_col": "encounter_id",
+          "child_col": "encounter_id"
+        }
+      ],
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE",
+      "deferrable": false
+    }
+  ],
+  "logical_relations": [],
+  "table_aliases": {
+    "session_runs": "character_runs"
+  },
+  "topological_order": [
+    "world_time_cycles",
+    "world_weathers",
+    "world_environments",
+    "factions",
+    "faction_rivalry_stance_types",
+    "story_arcs",
+    "creatures",
+    "items",
+    "character_backgrounds",
+    "talents",
+    "shrine_boons",
+    "survival_conditions",
+    "encounters",
+    "encounter_states",
+    "encounter_transitions",
+    "faction_rivalries",
+    "faction_rivalry_stances",
+    "player_profiles",
+    "character_runs",
+    "codex_creatures",
+    "run_faction_reputations",
+    "run_talents",
+    "run_inventory",
+    "run_conditions",
+    "run_world_tags",
+    "run_encounter_history"
+  ],
+  "sqlite_ddl": {
+    "tables": [
+      "CREATE TABLE IF NOT EXISTS world_time_cycles (\n    time_of_day_key TEXT NOT NULL PRIMARY KEY,\n    display_name TEXT NOT NULL,\n    sort_order INTEGER NOT NULL UNIQUE,\n    next_time_key TEXT,\n    time_tags TEXT CHECK (time_tags IS NULL OR json_valid(time_tags)),\n    FOREIGN KEY (next_time_key) REFERENCES world_time_cycles (time_of_day_key)\n      ON DELETE SET NULL ON UPDATE CASCADE DEFERRABLE INITIALLY DEFERRED\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS world_weathers (\n    weather_key TEXT NOT NULL PRIMARY KEY,\n    display_name TEXT NOT NULL,\n    description_text_group_id TEXT,\n    base_weight INTEGER NOT NULL DEFAULT 1 CHECK (base_weight >= 0),\n    sanity_modifier INTEGER NOT NULL DEFAULT 0,\n    weather_tags TEXT CHECK (weather_tags IS NULL OR json_valid(weather_tags))\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS world_environments (\n    environment_key TEXT NOT NULL PRIMARY KEY,\n    display_name TEXT NOT NULL,\n    description_text_group_id TEXT,\n    ambient_tags TEXT CHECK (ambient_tags IS NULL OR json_valid(ambient_tags)),\n    default_weather TEXT,\n    FOREIGN KEY (default_weather) REFERENCES world_weathers (weather_key)\n      ON DELETE RESTRICT ON UPDATE CASCADE\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS factions (\n    group_id TEXT NOT NULL PRIMARY KEY,\n    display_name TEXT NOT NULL,\n    group_category TEXT NOT NULL,\n    region_origin TEXT,\n    default_standing INTEGER NOT NULL DEFAULT 0,\n    description_text_group_id TEXT,\n    standing_thresholds TEXT CHECK (standing_thresholds IS NULL OR json_valid(standing_thresholds)),\n    schema_status TEXT NOT NULL DEFAULT 'DRAFT' CHECK (schema_status IN ('DRAFT', 'PUBLISHED', 'DEPRECATED')),\n    dev_notes TEXT,\n    rival_threshold_gap_pct REAL CHECK (rival_threshold_gap_pct IS NULL OR (rival_threshold_gap_pct >= 0 AND rival_threshold_gap_pct <= 100)),\n    rivalry_path_flags TEXT CHECK (rivalry_path_flags IS NULL OR json_valid(rivalry_path_flags))\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS faction_rivalry_stance_types (\n    stance_code TEXT NOT NULL PRIMARY KEY,\n    display_name TEXT NOT NULL,\n    description TEXT\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS story_arcs (\n    arc_id TEXT NOT NULL PRIMARY KEY,\n    main_loop_id TEXT NOT NULL,\n    internal_name TEXT NOT NULL,\n    description_text_group_id TEXT NOT NULL,\n    min_encounter_count INTEGER CHECK (min_encounter_count IS NULL OR min_encounter_count >= 0),\n    max_encounter_count INTEGER CHECK (max_encounter_count IS NULL OR max_encounter_count >= 0),\n    default_environment TEXT NOT NULL,\n    arc_weight_multiplier REAL DEFAULT 1.0 CHECK (arc_weight_multiplier IS NULL OR arc_weight_multiplier >= 0),\n    is_enabled INTEGER NOT NULL DEFAULT 1 CHECK (is_enabled IN (0, 1)),\n    schema_status TEXT NOT NULL DEFAULT 'DRAFT' CHECK (schema_status IN ('DRAFT', 'PUBLISHED', 'DEPRECATED')),\n    dev_notes TEXT,\n    CHECK (min_encounter_count IS NULL OR max_encounter_count IS NULL OR min_encounter_count <= max_encounter_count),\n    FOREIGN KEY (default_environment) REFERENCES world_environments (environment_key)\n      ON DELETE RESTRICT ON UPDATE CASCADE\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS creatures (\n    creature_id TEXT NOT NULL PRIMARY KEY,\n    name TEXT NOT NULL,\n    subtitle_aliases TEXT,\n    region_origin TEXT NOT NULL,\n    creature_archetype TEXT NOT NULL,\n    elemental_domicile TEXT NOT NULL,\n    attitude TEXT NOT NULL,\n    base_threat_rating INTEGER NOT NULL CHECK (base_threat_rating >= 0),\n    primary_checks TEXT NOT NULL CHECK (json_valid(primary_checks)),\n    wards_and_counters TEXT NOT NULL CHECK (json_valid(wards_and_counters)),\n    attributes_traits TEXT NOT NULL CHECK (json_valid(attributes_traits)),\n    director_tags TEXT NOT NULL CHECK (json_valid(director_tags)),\n    combat_profile_id TEXT,\n    lore_text_group_id TEXT NOT NULL,\n    primary_group_id TEXT,\n    schema_status TEXT NOT NULL DEFAULT 'DRAFT' CHECK (schema_status IN ('DRAFT', 'PUBLISHED', 'DEPRECATED')),\n    dev_notes TEXT,\n    FOREIGN KEY (primary_group_id) REFERENCES factions (group_id)\n      ON DELETE RESTRICT ON UPDATE CASCADE\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS items (\n    item_id TEXT NOT NULL PRIMARY KEY,\n    name TEXT NOT NULL,\n    description_text_group_id TEXT,\n    item_category TEXT NOT NULL,\n    equip_slot TEXT,\n    base_value INTEGER NOT NULL DEFAULT 0 CHECK (base_value >= 0),\n    max_stack INTEGER NOT NULL DEFAULT 1 CHECK (max_stack >= 1),\n    default_flags INTEGER NOT NULL DEFAULT 0 CHECK (default_flags >= 0),\n    stat_modifiers TEXT CHECK (stat_modifiers IS NULL OR json_valid(stat_modifiers)),\n    use_effect TEXT CHECK (use_effect IS NULL OR json_valid(use_effect)),\n    schema_status TEXT NOT NULL DEFAULT 'DRAFT' CHECK (schema_status IN ('DRAFT', 'PUBLISHED', 'DEPRECATED')),\n    dev_notes TEXT\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS character_backgrounds (\n    background_id TEXT NOT NULL PRIMARY KEY,\n    name TEXT NOT NULL,\n    description_text_group_id TEXT,\n    base_hp INTEGER NOT NULL CHECK (base_hp > 0),\n    base_coins INTEGER NOT NULL DEFAULT 0 CHECK (base_coins >= 0),\n    base_stats TEXT NOT NULL CHECK (json_valid(base_stats)),\n    starting_items TEXT NOT NULL CHECK (json_valid(starting_items)),\n    starting_tags TEXT NOT NULL CHECK (json_valid(starting_tags)),\n    passive_trait_name TEXT NOT NULL,\n    passive_trait_effect TEXT NOT NULL CHECK (json_valid(passive_trait_effect))\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS talents (\n    talent_id TEXT NOT NULL PRIMARY KEY,\n    name TEXT NOT NULL,\n    description_text_group_id TEXT NOT NULL,\n    category TEXT NOT NULL,\n    stat_bonuses TEXT NOT NULL CHECK (json_valid(stat_bonuses)),\n    passive_effects TEXT NOT NULL CHECK (json_valid(passive_effects)),\n    granted_tags TEXT NOT NULL CHECK (json_valid(granted_tags)),\n    schema_status TEXT NOT NULL DEFAULT 'DRAFT' CHECK (schema_status IN ('DRAFT', 'PUBLISHED', 'DEPRECATED')),\n    dev_notes TEXT\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS shrine_boons (\n    boon_id TEXT NOT NULL PRIMARY KEY,\n    name TEXT NOT NULL,\n    description_text_group_id TEXT,\n    coin_cost INTEGER NOT NULL DEFAULT 0 CHECK (coin_cost >= 0),\n    sanity_cost INTEGER NOT NULL DEFAULT 0 CHECK (sanity_cost >= 0),\n    granted_tag TEXT,\n    boon_effect TEXT CHECK (boon_effect IS NULL OR json_valid(boon_effect)),\n    schema_status TEXT NOT NULL DEFAULT 'DRAFT' CHECK (schema_status IN ('DRAFT', 'PUBLISHED', 'DEPRECATED')),\n    dev_notes TEXT\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS survival_conditions (\n    condition_id TEXT NOT NULL PRIMARY KEY,\n    name TEXT NOT NULL,\n    description_text_group_id TEXT,\n    severity_cap INTEGER NOT NULL DEFAULT 3 CHECK (severity_cap >= 1),\n    tick_timing TEXT NOT NULL,\n    tick_effect TEXT CHECK (tick_effect IS NULL OR json_valid(tick_effect)),\n    stat_penalties TEXT CHECK (stat_penalties IS NULL OR json_valid(stat_penalties)),\n    cure_tags TEXT CHECK (cure_tags IS NULL OR json_valid(cure_tags))\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS encounters (\n    encounter_id TEXT NOT NULL PRIMARY KEY,\n    arc_id TEXT,\n    creature_id TEXT,\n    root_state_id TEXT,\n    hook_text_group_id TEXT NOT NULL,\n    is_global_random INTEGER NOT NULL DEFAULT 0 CHECK (is_global_random IN (0, 1)),\n    default_cooldown INTEGER DEFAULT 0 CHECK (default_cooldown IS NULL OR default_cooldown >= 0),\n    min_encounter_count INTEGER CHECK (min_encounter_count IS NULL OR min_encounter_count >= 0),\n    max_encounter_count INTEGER CHECK (max_encounter_count IS NULL OR max_encounter_count >= 0),\n    location_label TEXT NOT NULL,\n    environment TEXT NOT NULL,\n    allowed_weathers TEXT NOT NULL CHECK (json_valid(allowed_weathers)),\n    allowed_times_of_day TEXT NOT NULL CHECK (json_valid(allowed_times_of_day)),\n    strict_atmosphere INTEGER NOT NULL DEFAULT 0 CHECK (strict_atmosphere IN (0, 1)),\n    base_weight REAL DEFAULT 1.0 CHECK (base_weight IS NULL OR base_weight >= 0),\n    allowed_prior_statuses TEXT NOT NULL CHECK (json_valid(allowed_prior_statuses)),\n    required_world_tags TEXT NOT NULL CHECK (json_valid(required_world_tags)),\n    forbidden_world_tags TEXT NOT NULL CHECK (json_valid(forbidden_world_tags)),\n    tag_weight_multipliers TEXT NOT NULL CHECK (json_valid(tag_weight_multipliers)),\n    sanity_weight_curve TEXT NOT NULL CHECK (json_valid(sanity_weight_curve)),\n    initial_local_vars TEXT NOT NULL CHECK (json_valid(initial_local_vars)),\n    environment_key TEXT,\n    primary_group_id TEXT,\n    schema_status TEXT NOT NULL DEFAULT 'DRAFT' CHECK (schema_status IN ('DRAFT', 'PUBLISHED', 'DEPRECATED')),\n    dev_notes TEXT,\n    CHECK (schema_status <> 'PUBLISHED' OR root_state_id IS NOT NULL),\n    CHECK (min_encounter_count IS NULL OR max_encounter_count IS NULL OR min_encounter_count <= max_encounter_count),\n    FOREIGN KEY (arc_id) REFERENCES story_arcs (arc_id)\n      ON DELETE RESTRICT ON UPDATE CASCADE,\n    FOREIGN KEY (creature_id) REFERENCES creatures (creature_id)\n      ON DELETE RESTRICT ON UPDATE CASCADE,\n    FOREIGN KEY (environment_key) REFERENCES world_environments (environment_key)\n      ON DELETE RESTRICT ON UPDATE CASCADE,\n    FOREIGN KEY (primary_group_id) REFERENCES factions (group_id)\n      ON DELETE RESTRICT ON UPDATE CASCADE,\n    FOREIGN KEY (encounter_id, root_state_id) REFERENCES encounter_states (encounter_id, state_id)\n      DEFERRABLE INITIALLY DEFERRED\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS encounter_states (\n    state_id TEXT NOT NULL PRIMARY KEY,\n    encounter_id TEXT NOT NULL,\n    state_type TEXT NOT NULL,\n    time_cost INTEGER DEFAULT 0 CHECK (time_cost IS NULL OR time_cost >= 0),\n    weather_cost INTEGER DEFAULT 0 CHECK (weather_cost IS NULL OR weather_cost >= 0),\n    exit_resolution_status TEXT,\n    exit_cooldown_override INTEGER CHECK (exit_cooldown_override IS NULL OR exit_cooldown_override >= 0),\n    exit_weight_override REAL CHECK (exit_weight_override IS NULL OR exit_weight_override >= 0),\n    combat_config TEXT CHECK (combat_config IS NULL OR json_valid(combat_config)),\n    pressure_seconds REAL CHECK (pressure_seconds IS NULL OR pressure_seconds > 0),\n    on_timeout_state_id TEXT,\n    environment_override TEXT,\n    weather_override TEXT,\n    narrative_text_group_id TEXT NOT NULL,\n    passive_text_group_id TEXT,\n    on_enter_passive_check TEXT CHECK (on_enter_passive_check IS NULL OR json_valid(on_enter_passive_check)),\n    on_enter_local_mutations TEXT CHECK (on_enter_local_mutations IS NULL OR json_valid(on_enter_local_mutations)),\n    on_enter_payload TEXT CHECK (on_enter_payload IS NULL OR json_valid(on_enter_payload)),\n    UNIQUE (encounter_id, state_id),\n    CHECK (pressure_seconds IS NULL OR on_timeout_state_id IS NOT NULL),\n    CHECK (state_id GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]' OR state_id LIKE (encounter_id || '_S%')),\n    FOREIGN KEY (encounter_id) REFERENCES encounters (encounter_id)\n      ON DELETE CASCADE ON UPDATE CASCADE,\n    FOREIGN KEY (encounter_id, on_timeout_state_id) REFERENCES encounter_states (encounter_id, state_id)\n      DEFERRABLE INITIALLY DEFERRED,\n    FOREIGN KEY (environment_override) REFERENCES world_environments (environment_key)\n      ON DELETE RESTRICT ON UPDATE CASCADE,\n    FOREIGN KEY (weather_override) REFERENCES world_weathers (weather_key)\n      ON DELETE RESTRICT ON UPDATE CASCADE\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS encounter_transitions (\n    transition_id TEXT NOT NULL PRIMARY KEY,\n    source_state_id TEXT NOT NULL,\n    trigger_mode TEXT NOT NULL,\n    sort_order INTEGER DEFAULT 0,\n    choice_text TEXT,\n    complexity TEXT NOT NULL,\n    local_var_conditions TEXT CHECK (local_var_conditions IS NULL OR json_valid(local_var_conditions)),\n    world_tag_conditions TEXT CHECK (world_tag_conditions IS NULL OR json_valid(world_tag_conditions)),\n    item_conditions TEXT CHECK (item_conditions IS NULL OR json_valid(item_conditions)),\n    skill_check TEXT CHECK (skill_check IS NULL OR json_valid(skill_check)),\n    allowed_consumables TEXT NOT NULL CHECK (json_valid(allowed_consumables)),\n    consumable_effects TEXT NOT NULL CHECK (json_valid(consumable_effects)),\n    outcome_text_group_id TEXT,\n    on_success_target_state_id TEXT,\n    on_fail_target_state_id TEXT,\n    on_success_local_mutations TEXT CHECK (on_success_local_mutations IS NULL OR json_valid(on_success_local_mutations)),\n    on_fail_local_mutations TEXT CHECK (on_fail_local_mutations IS NULL OR json_valid(on_fail_local_mutations)),\n    on_success_payload TEXT CHECK (on_success_payload IS NULL OR json_valid(on_success_payload)),\n    on_fail_payload TEXT CHECK (on_fail_payload IS NULL OR json_valid(on_fail_payload)),\n    CHECK (transition_id GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]' OR transition_id LIKE (source_state_id || '_T%')),\n    FOREIGN KEY (source_state_id) REFERENCES encounter_states (state_id)\n      ON DELETE CASCADE ON UPDATE CASCADE,\n    FOREIGN KEY (on_success_target_state_id) REFERENCES encounter_states (state_id)\n      DEFERRABLE INITIALLY DEFERRED,\n    FOREIGN KEY (on_fail_target_state_id) REFERENCES encounter_states (state_id)\n      DEFERRABLE INITIALLY DEFERRED\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS faction_rivalries (\n    rivalry_id TEXT NOT NULL PRIMARY KEY,\n    faction_a_id TEXT NOT NULL,\n    faction_b_id TEXT NOT NULL,\n    proximity_gap_pct REAL NOT NULL CHECK (proximity_gap_pct >= 0 AND proximity_gap_pct <= 100),\n    rivalry_event_encounter_id TEXT,\n    is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),\n    CHECK (faction_a_id <> faction_b_id),\n    UNIQUE (faction_a_id, faction_b_id),\n    FOREIGN KEY (faction_a_id) REFERENCES factions (group_id)\n      ON DELETE RESTRICT ON UPDATE CASCADE,\n    FOREIGN KEY (faction_b_id) REFERENCES factions (group_id)\n      ON DELETE RESTRICT ON UPDATE CASCADE,\n    FOREIGN KEY (rivalry_event_encounter_id) REFERENCES encounters (encounter_id)\n      ON DELETE SET NULL ON UPDATE CASCADE\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS faction_rivalry_stances (\n    rivalry_id TEXT NOT NULL,\n    stance_code TEXT NOT NULL,\n    PRIMARY KEY (rivalry_id, stance_code),\n    FOREIGN KEY (rivalry_id) REFERENCES faction_rivalries (rivalry_id)\n      ON DELETE CASCADE ON UPDATE CASCADE,\n    FOREIGN KEY (stance_code) REFERENCES faction_rivalry_stance_types (stance_code)\n      ON DELETE RESTRICT ON UPDATE CASCADE\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS player_profiles (\n    profile_id TEXT NOT NULL PRIMARY KEY,\n    profile_name TEXT NOT NULL,\n    total_runs_played INTEGER NOT NULL DEFAULT 0 CHECK (total_runs_played >= 0),\n    created_at TEXT,\n    last_played_at TEXT\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS character_runs (\n    run_id TEXT NOT NULL PRIMARY KEY,\n    character_name TEXT NOT NULL,\n    background_id TEXT NOT NULL,\n    difficulty TEXT NOT NULL DEFAULT 'NORMAL',\n    roll_penalty INTEGER NOT NULL DEFAULT 0,\n    encounter_count INTEGER NOT NULL DEFAULT 0 CHECK (encounter_count >= 0),\n    current_time_of_day TEXT NOT NULL,\n    time_accumulator INTEGER NOT NULL DEFAULT 0 CHECK (time_accumulator >= 0),\n    current_weather TEXT NOT NULL,\n    weather_accumulator INTEGER NOT NULL DEFAULT 0 CHECK (weather_accumulator >= 0),\n    weather_threshold INTEGER NOT NULL DEFAULT 10 CHECK (weather_threshold > 0),\n    active_encounter_id TEXT,\n    active_state_id TEXT,\n    active_local_vars TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(active_local_vars)),\n    hp_current INTEGER NOT NULL,\n    hp_max INTEGER NOT NULL CHECK (hp_max > 0),\n    remnants INTEGER NOT NULL DEFAULT 0 CHECK (remnants >= 0),\n    spirit_threat INTEGER NOT NULL DEFAULT 0 CHECK (spirit_threat >= 0),\n    stat_str INTEGER NOT NULL,\n    stat_dex INTEGER NOT NULL,\n    stat_con INTEGER NOT NULL,\n    stat_int INTEGER NOT NULL,\n    stat_wis INTEGER NOT NULL,\n    stat_cha INTEGER NOT NULL,\n    current_environment_key TEXT,\n    profile_id TEXT,\n    CHECK (hp_current >= 0 AND hp_current <= hp_max),\n    CHECK ((active_encounter_id IS NULL) = (active_state_id IS NULL)),\n    FOREIGN KEY (profile_id) REFERENCES player_profiles (profile_id)\n      ON DELETE SET NULL ON UPDATE CASCADE,\n    FOREIGN KEY (background_id) REFERENCES character_backgrounds (background_id)\n      ON DELETE RESTRICT ON UPDATE CASCADE,\n    FOREIGN KEY (current_time_of_day) REFERENCES world_time_cycles (time_of_day_key)\n      ON DELETE RESTRICT ON UPDATE CASCADE,\n    FOREIGN KEY (current_weather) REFERENCES world_weathers (weather_key)\n      ON DELETE RESTRICT ON UPDATE CASCADE,\n    FOREIGN KEY (current_environment_key) REFERENCES world_environments (environment_key)\n      ON DELETE RESTRICT ON UPDATE CASCADE,\n    FOREIGN KEY (active_encounter_id) REFERENCES encounters (encounter_id)\n      ON DELETE SET NULL ON UPDATE CASCADE,\n    FOREIGN KEY (active_encounter_id, active_state_id) REFERENCES encounter_states (encounter_id, state_id)\n      ON DELETE SET NULL ON UPDATE CASCADE\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS codex_creatures (\n    profile_id TEXT NOT NULL,\n    creature_id TEXT NOT NULL,\n    discovery_state TEXT NOT NULL,\n    times_encountered INTEGER NOT NULL DEFAULT 0 CHECK (times_encountered >= 0),\n    times_resolved INTEGER NOT NULL DEFAULT 0 CHECK (times_resolved >= 0),\n    unlocked_lore_flags TEXT CHECK (unlocked_lore_flags IS NULL OR json_valid(unlocked_lore_flags)),\n    first_seen_run_id TEXT,\n    last_updated_at TEXT,\n    PRIMARY KEY (profile_id, creature_id),\n    CHECK (times_resolved <= times_encountered),\n    FOREIGN KEY (profile_id) REFERENCES player_profiles (profile_id)\n      ON DELETE CASCADE ON UPDATE CASCADE,\n    FOREIGN KEY (creature_id) REFERENCES creatures (creature_id)\n      ON DELETE RESTRICT ON UPDATE CASCADE,\n    FOREIGN KEY (first_seen_run_id) REFERENCES character_runs (run_id)\n      ON DELETE SET NULL ON UPDATE CASCADE\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS run_faction_reputations (\n    run_id TEXT NOT NULL,\n    group_id TEXT NOT NULL,\n    current_standing INTEGER NOT NULL DEFAULT 0,\n    reputation_tier TEXT NOT NULL,\n    last_changed_encounter_id TEXT,\n    updated_at TEXT,\n    rivalry_stance TEXT,\n    marked_enemy_by_rivalry INTEGER NOT NULL DEFAULT 0 CHECK (marked_enemy_by_rivalry IN (0, 1)),\n    PRIMARY KEY (run_id, group_id),\n    FOREIGN KEY (run_id) REFERENCES character_runs (run_id)\n      ON DELETE CASCADE ON UPDATE CASCADE,\n    FOREIGN KEY (group_id) REFERENCES factions (group_id)\n      ON DELETE RESTRICT ON UPDATE CASCADE,\n    FOREIGN KEY (last_changed_encounter_id) REFERENCES encounters (encounter_id)\n      ON DELETE SET NULL ON UPDATE CASCADE,\n    FOREIGN KEY (rivalry_stance) REFERENCES faction_rivalry_stance_types (stance_code)\n      ON DELETE SET NULL ON UPDATE CASCADE\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS run_talents (\n    run_id TEXT NOT NULL,\n    talent_id TEXT NOT NULL,\n    source_type TEXT NOT NULL,\n    acquired_at_encounter INTEGER NOT NULL DEFAULT 0 CHECK (acquired_at_encounter >= 0),\n    PRIMARY KEY (run_id, talent_id),\n    FOREIGN KEY (run_id) REFERENCES character_runs (run_id)\n      ON DELETE CASCADE ON UPDATE CASCADE,\n    FOREIGN KEY (talent_id) REFERENCES talents (talent_id)\n      ON DELETE RESTRICT ON UPDATE CASCADE\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS run_inventory (\n    instance_id TEXT NOT NULL PRIMARY KEY,\n    run_id TEXT NOT NULL,\n    item_id TEXT NOT NULL,\n    quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity >= 1),\n    is_equipped INTEGER NOT NULL DEFAULT 0 CHECK (is_equipped IN (0, 1)),\n    equipped_slot TEXT,\n    item_flags INTEGER NOT NULL DEFAULT 0 CHECK (item_flags >= 0),\n    custom_state TEXT CHECK (custom_state IS NULL OR json_valid(custom_state)),\n    CHECK ((is_equipped = 1 AND equipped_slot IS NOT NULL) OR (is_equipped = 0 AND equipped_slot IS NULL)),\n    FOREIGN KEY (run_id) REFERENCES character_runs (run_id)\n      ON DELETE CASCADE ON UPDATE CASCADE,\n    FOREIGN KEY (item_id) REFERENCES items (item_id)\n      ON DELETE RESTRICT ON UPDATE CASCADE\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS run_conditions (\n    run_id TEXT NOT NULL,\n    condition_id TEXT NOT NULL,\n    body_part TEXT NOT NULL,\n    severity INTEGER NOT NULL DEFAULT 1 CHECK (severity >= 1),\n    applied_at_encounter INTEGER NOT NULL DEFAULT 0 CHECK (applied_at_encounter >= 0),\n    remaining_ttl INTEGER CHECK (remaining_ttl IS NULL OR remaining_ttl >= 0),\n    PRIMARY KEY (run_id, condition_id, body_part),\n    FOREIGN KEY (run_id) REFERENCES character_runs (run_id)\n      ON DELETE CASCADE ON UPDATE CASCADE,\n    FOREIGN KEY (condition_id) REFERENCES survival_conditions (condition_id)\n      ON DELETE RESTRICT ON UPDATE CASCADE\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS run_world_tags (\n    run_id TEXT NOT NULL,\n    tag_key TEXT NOT NULL,\n    is_permanent INTEGER NOT NULL DEFAULT 0 CHECK (is_permanent IN (0, 1)),\n    remaining_encounters INTEGER CHECK (remaining_encounters IS NULL OR remaining_encounters >= 0),\n    max_ttl INTEGER CHECK (max_ttl IS NULL OR max_ttl >= 1),\n    refresh_policy TEXT NOT NULL,\n    source_encounter_id TEXT,\n    PRIMARY KEY (run_id, tag_key),\n    CHECK ((is_permanent = 1 AND remaining_encounters IS NULL) OR (is_permanent = 0)),\n    CHECK (remaining_encounters IS NULL OR max_ttl IS NULL OR remaining_encounters <= max_ttl),\n    FOREIGN KEY (run_id) REFERENCES character_runs (run_id)\n      ON DELETE CASCADE ON UPDATE CASCADE,\n    FOREIGN KEY (source_encounter_id) REFERENCES encounters (encounter_id)\n      ON DELETE SET NULL ON UPDATE CASCADE\n  ) STRICT;",
+      "CREATE TABLE IF NOT EXISTS run_encounter_history (\n    run_id TEXT NOT NULL,\n    encounter_id TEXT NOT NULL,\n    resolution_status TEXT NOT NULL,\n    times_entered INTEGER NOT NULL DEFAULT 1 CHECK (times_entered >= 1),\n    last_encounter_count INTEGER NOT NULL DEFAULT 0 CHECK (last_encounter_count >= 0),\n    custom_cooldown INTEGER CHECK (custom_cooldown IS NULL OR custom_cooldown >= 0),\n    weight_multiplier_override REAL NOT NULL DEFAULT 1.0 CHECK (weight_multiplier_override >= 0),\n    PRIMARY KEY (run_id, encounter_id),\n    FOREIGN KEY (run_id) REFERENCES character_runs (run_id)\n      ON DELETE CASCADE ON UPDATE CASCADE,\n    FOREIGN KEY (encounter_id) REFERENCES encounters (encounter_id)\n      ON DELETE RESTRICT ON UPDATE CASCADE\n  ) STRICT;"
+    ],
+    "indexes": [
+      "CREATE INDEX IF NOT EXISTS idx_world_environments_weather ON world_environments (default_weather);",
+      "CREATE INDEX IF NOT EXISTS idx_story_arcs_default_env ON story_arcs (default_environment);",
+      "CREATE INDEX IF NOT EXISTS idx_creatures_primary_group ON creatures (primary_group_id);",
+      "CREATE INDEX IF NOT EXISTS idx_encounters_director ON encounters (schema_status, is_global_random, arc_id, environment_key);",
+      "CREATE INDEX IF NOT EXISTS idx_encounters_creature ON encounters (creature_id);",
+      "CREATE INDEX IF NOT EXISTS idx_encounters_primary_group ON encounters (primary_group_id);",
+      "CREATE INDEX IF NOT EXISTS idx_encounter_states_encounter_id ON encounter_states (encounter_id);",
+      "CREATE INDEX IF NOT EXISTS idx_encounter_transitions_source_sort ON encounter_transitions (source_state_id, sort_order, transition_id);",
+      "CREATE INDEX IF NOT EXISTS idx_encounter_transitions_success_target ON encounter_transitions (on_success_target_state_id);",
+      "CREATE INDEX IF NOT EXISTS idx_encounter_transitions_fail_target ON encounter_transitions (on_fail_target_state_id);",
+      "CREATE INDEX IF NOT EXISTS idx_faction_rivalries_faction_b ON faction_rivalries (faction_b_id);",
+      "CREATE INDEX IF NOT EXISTS idx_faction_rivalries_event_enc ON faction_rivalries (rivalry_event_encounter_id);",
+      "CREATE INDEX IF NOT EXISTS idx_character_runs_profile_id ON character_runs (profile_id);",
+      "CREATE INDEX IF NOT EXISTS idx_character_runs_active_enc ON character_runs (active_encounter_id, active_state_id);",
+      "CREATE INDEX IF NOT EXISTS idx_codex_creatures_creature ON codex_creatures (creature_id);",
+      "CREATE INDEX IF NOT EXISTS idx_codex_creatures_first_run ON codex_creatures (first_seen_run_id);",
+      "CREATE INDEX IF NOT EXISTS idx_run_reputations_group ON run_faction_reputations (group_id);",
+      "CREATE INDEX IF NOT EXISTS idx_run_inventory_run_id ON run_inventory (run_id);",
+      "CREATE INDEX IF NOT EXISTS idx_run_inventory_item_id ON run_inventory (item_id);",
+      "CREATE UNIQUE INDEX IF NOT EXISTS idx_run_inventory_equipped_slot\n    ON run_inventory (run_id, equipped_slot)\n    WHERE is_equipped = 1 AND equipped_slot IS NOT NULL;"
+    ],
+    "triggers": [
+      "CREATE TRIGGER IF NOT EXISTS trg_faction_rivalries_no_mirror_ins\n   BEFORE INSERT ON faction_rivalries\n   WHEN EXISTS (\n     SELECT 1 FROM faction_rivalries\n     WHERE faction_a_id = NEW.faction_b_id\n       AND faction_b_id = NEW.faction_a_id\n       AND rivalry_id <> NEW.rivalry_id\n   )\n   BEGIN\n     SELECT RAISE(ABORT, 'Mirrored faction rivalry pair already exists.');\n   END;",
+      "CREATE TRIGGER IF NOT EXISTS trg_faction_rivalries_no_mirror_upd\n   BEFORE UPDATE OF faction_a_id, faction_b_id ON faction_rivalries\n   WHEN EXISTS (\n     SELECT 1 FROM faction_rivalries\n     WHERE faction_a_id = NEW.faction_b_id\n       AND faction_b_id = NEW.faction_a_id\n       AND rivalry_id <> NEW.rivalry_id\n   )\n   BEGIN\n     SELECT RAISE(ABORT, 'Mirrored faction rivalry pair already exists.');\n   END;",
+      "CREATE TRIGGER IF NOT EXISTS trg_transitions_same_encounter_ins\n   BEFORE INSERT ON encounter_transitions\n   BEGIN\n     SELECT CASE\n       WHEN NEW.on_success_target_state_id IS NOT NULL\n         AND (SELECT encounter_id FROM encounter_states WHERE state_id = NEW.source_state_id) IS NOT NULL\n         AND (SELECT encounter_id FROM encounter_states WHERE state_id = NEW.on_success_target_state_id) IS NOT NULL\n         AND (SELECT encounter_id FROM encounter_states WHERE state_id = NEW.source_state_id)\n          <> (SELECT encounter_id FROM encounter_states WHERE state_id = NEW.on_success_target_state_id)\n       THEN RAISE(ABORT, 'Transition on_success_target_state_id must belong to the same encounter as source_state_id.')\n       WHEN NEW.on_fail_target_state_id IS NOT NULL\n         AND (SELECT encounter_id FROM encounter_states WHERE state_id = NEW.source_state_id) IS NOT NULL\n         AND (SELECT encounter_id FROM encounter_states WHERE state_id = NEW.on_fail_target_state_id) IS NOT NULL\n         AND (SELECT encounter_id FROM encounter_states WHERE state_id = NEW.source_state_id)\n          <> (SELECT encounter_id FROM encounter_states WHERE state_id = NEW.on_fail_target_state_id)\n       THEN RAISE(ABORT, 'Transition on_fail_target_state_id must belong to the same encounter as source_state_id.')\n     END;\n   END;",
+      "CREATE TRIGGER IF NOT EXISTS trg_transitions_same_encounter_upd\n   BEFORE UPDATE OF source_state_id, on_success_target_state_id, on_fail_target_state_id ON encounter_transitions\n   BEGIN\n     SELECT CASE\n       WHEN NEW.on_success_target_state_id IS NOT NULL\n         AND (SELECT encounter_id FROM encounter_states WHERE state_id = NEW.source_state_id) IS NOT NULL\n         AND (SELECT encounter_id FROM encounter_states WHERE state_id = NEW.on_success_target_state_id) IS NOT NULL\n         AND (SELECT encounter_id FROM encounter_states WHERE state_id = NEW.source_state_id)\n          <> (SELECT encounter_id FROM encounter_states WHERE state_id = NEW.on_success_target_state_id)\n       THEN RAISE(ABORT, 'Transition on_success_target_state_id must belong to the same encounter as source_state_id.')\n       WHEN NEW.on_fail_target_state_id IS NOT NULL\n         AND (SELECT encounter_id FROM encounter_states WHERE state_id = NEW.source_state_id) IS NOT NULL\n         AND (SELECT encounter_id FROM encounter_states WHERE state_id = NEW.on_fail_target_state_id) IS NOT NULL\n         AND (SELECT encounter_id FROM encounter_states WHERE state_id = NEW.source_state_id)\n          <> (SELECT encounter_id FROM encounter_states WHERE state_id = NEW.on_fail_target_state_id)\n       THEN RAISE(ABORT, 'Transition on_fail_target_state_id must belong to the same encounter as source_state_id.')\n     END;\n   END;"
+    ]
+  }
+}
