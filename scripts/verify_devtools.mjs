@@ -32,15 +32,15 @@ async function main() {
 
   // 2. Create, Read, Update, Delete a test faction record
   const created = crud.create('factions', {
-    group_id: 'faction-03',
+    faction_id: 'faction-03',
     display_name: 'River Boatmen',
     group_category: 'GUILD',
     region_origin: 'Mindanao',
     default_standing: 5,
     schema_status: 'PUBLISHED',
   });
-  if (created.group_id !== 'FACTION_03') {
-    throw new Error(`Expected normalized ID FACTION_03, got ${created.group_id}`);
+  if (created.faction_id !== 'FACTION_03') {
+    throw new Error(`Expected normalized ID FACTION_03, got ${created.faction_id}`);
   }
 
   const updated = crud.update('factions', 'FACTION_03', { default_standing: 15 });
@@ -53,8 +53,8 @@ async function main() {
   try {
     crud.create('faction_rivalries', {
       rivalry_id: 'RIV_99',
-      faction_a_id: 'FACTION_01',
-      faction_b_id: 'FACTION_99',
+      side_a_faction_id: 'FACTION_01',
+      side_b_faction_id: 'FACTION_99',
       proximity_gap_pct: 10,
       is_active: 1,
     });
@@ -72,11 +72,11 @@ async function main() {
     character_name: 'Datu Test',
     background_id: 'BG_01',
     difficulty: 'NORMAL',
-    current_time_of_day: 'DAWN',
-    current_weather: 'CLEAR_SKY',
-    current_environment_key: 'ENV_01',
-    active_encounter_id: 'ENC_001',
-    active_state_id: 'ENC_001_S01_ENTRY',
+    time_of_day_key: 'DAWN',
+    weather_key: 'CLEAR_SKY',
+    environment_key: 'ENV_01',
+    encounter_id: 'ENC_001',
+    state_id: 'ENC_001_S01_ENTRY',
     hp_current: 20,
     hp_max: 20,
     stat_str: 10,

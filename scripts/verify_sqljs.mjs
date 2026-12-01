@@ -1,5 +1,5 @@
 /**
- * Verification Script for V2 Core + Hardened SQLite Data Layer
+ * Verification Script for Core + Hardened SQLite Data Layer
  * Verifies:
  * 1. EventBus, IdValidator (including 00000000 rejection), and SchemaValidator contract.
  * 2. DatabaseConnection (sql.js STRICT tables, 20 indexes, 4 triggers, PRAGMA foreign_keys = 1,
@@ -42,7 +42,7 @@ function assertThrows(fn, label) {
 
 async function main() {
   console.log('============================================================');
-  console.log('MYTHOLOHIYA V2 CORE & HARDENED SQLITE VERIFICATION');
+  console.log('MYTHOLOHIYA CORE & HARDENED SQLITE VERIFICATION');
   console.log('============================================================');
 
   SchemaValidator.assertCompleteContract();
@@ -132,39 +132,39 @@ async function main() {
       () =>
         repo.upsertFactionRivalry({
           rivalry_id: 'RIV_01',
-          faction_a_id: 'FACTION_99',
-          faction_b_id: 'FACTION_98',
+          side_a_faction_id: 'FACTION_99',
+          side_b_faction_id: 'FACTION_98',
           proximity_gap_pct: 15,
         }),
       'orphan rivalry FK'
     );
 
-    // Dangling deferred self-FK (next_time_key) blocked on transaction COMMIT
+    // Dangling deferred self-FK (next_time_of_day_key) blocked on transaction COMMIT
     assertThrows(
       () =>
         repo.loadCatalogBundle({
           world_time_cycles: [
-            { time_of_day_key: 'DAWN', display_name: 'Dawn', sort_order: 1, next_time_key: 'MISSING_PHASE' },
+            { time_of_day_key: 'DAWN', display_name: 'Dawn', sort_order: 1, next_time_of_day_key: 'MISSING_PHASE' },
           ],
         }),
-      'dangling next_time_key deferred FK'
+      'dangling next_time_of_day_key deferred FK'
     );
 
-    // Load full valid bundle (including cyclic time keys & circular encounter <-> root_state_id)
+    // Load full valid bundle (including cyclic time keys & circular encounter <-> state_id)
     repo.loadCatalogBundle({
       world_time_cycles: [
-        { time_of_day_key: 'DAWN', display_name: 'Dawn', sort_order: 1, next_time_key: 'MORNING' },
-        { time_of_day_key: 'MORNING', display_name: 'Morning', sort_order: 2, next_time_key: 'DAWN' },
+        { time_of_day_key: 'DAWN', display_name: 'Dawn', sort_order: 1, next_time_of_day_key: 'MORNING' },
+        { time_of_day_key: 'MORNING', display_name: 'Morning', sort_order: 2, next_time_of_day_key: 'DAWN' },
       ],
       world_weathers: [
         { weather_key: 'CLEAR_SKY', display_name: 'Clear Sky', base_weight: 10, sanity_modifier: 0 },
       ],
       world_environments: [
-        { environment_key: 'ENV_01', display_name: 'Bamboo Grove', default_weather: 'CLEAR_SKY' },
+        { environment_key: 'ENV_01', display_name: 'Bamboo Grove', weather_key: 'CLEAR_SKY' },
       ],
       factions: [
-        { group_id: 'FACTION_01', display_name: 'Barangay Watch', group_category: 'VILLAGE' },
-        { group_id: 'FACTION_02', display_name: 'Mountain Babaylan', group_category: 'SPIRITUAL' },
+        { faction_id: 'FACTION_01', display_name: 'Barangay Watch', group_category: 'VILLAGE' },
+        { faction_id: 'FACTION_02', display_name: 'Mountain Babaylan', group_category: 'SPIRITUAL' },
       ],
       faction_rivalry_stance_types: [
         { stance_code: 'SIDE_A', display_name: 'Side with A' },
@@ -175,7 +175,7 @@ async function main() {
           main_loop_id: 'LOOP_01',
           internal_name: 'Mists of the Balete',
           description_text_group_id: 'TXT_ARC_01',
-          default_environment: 'ENV_01',
+          environment_key: 'ENV_01',
           is_enabled: 1,
           schema_status: 'PUBLISHED',
         },
@@ -194,7 +194,7 @@ async function main() {
           attributes_traits: ['ILLUSION'],
           director_tags: ['NIGHT'],
           lore_text_group_id: 'TXT_CRT_001',
-          primary_group_id: 'FACTION_02',
+          faction_id: 'FACTION_02',
           schema_status: 'PUBLISHED',
         },
       ],
@@ -220,7 +220,7 @@ async function main() {
           encounter_id: 'ENC_001',
           arc_id: 'ARC_01',
           creature_id: 'CRT_001',
-          root_state_id: 'ENC_001_S01_ENTRY',
+          state_id: 'ENC_001_S01_ENTRY',
           hook_text_group_id: 'TXT_ENC_001_HOOK',
           is_global_random: 1,
           location_label: 'Old Balete Trail',
@@ -235,7 +235,7 @@ async function main() {
           sanity_weight_curve: {},
           initial_local_vars: {},
           environment_key: 'ENV_01',
-          primary_group_id: 'FACTION_02',
+          faction_id: 'FACTION_02',
           schema_status: 'PUBLISHED',
         },
       ],
@@ -243,7 +243,7 @@ async function main() {
         {
           state_id: 'ENC_001_S01_ENTRY',
           encounter_id: 'ENC_001',
-          state_type: 'ENTRY',
+          state_type: 'NARRATIVE',
           narrative_text_group_id: 'TXT_ENC_001_S01',
         },
         {
@@ -258,7 +258,7 @@ async function main() {
         {
           transition_id: 'ENC_001_S01_ENTRY_T01',
           source_state_id: 'ENC_001_S01_ENTRY',
-          trigger_mode: 'CHOICE',
+          trigger_mode: 'PLAYER_CHOICE',
           sort_order: 1,
           choice_text: 'Invert your shirt.',
           complexity: 'SIMPLE',
@@ -270,10 +270,10 @@ async function main() {
       faction_rivalries: [
         {
           rivalry_id: 'RIV_01',
-          faction_a_id: 'FACTION_01',
-          faction_b_id: 'FACTION_02',
+          side_a_faction_id: 'FACTION_01',
+          side_b_faction_id: 'FACTION_02',
           proximity_gap_pct: 12.5,
-          rivalry_event_encounter_id: 'ENC_001',
+          encounter_id: 'ENC_001',
         },
       ],
       faction_rivalry_stances: [
@@ -283,7 +283,7 @@ async function main() {
 
     // 5. Verify ON CONFLICT DO UPDATE preserves RESTRICT & CASCADE child rows
     repo.upsertFaction({
-      group_id: 'FACTION_01',
+      faction_id: 'FACTION_01',
       display_name: 'Barangay Watch Updated',
       group_category: 'VILLAGE',
       default_standing: 15,
@@ -291,10 +291,10 @@ async function main() {
     });
     repo.upsertFactionRivalry({
       rivalry_id: 'RIV_01',
-      faction_a_id: 'FACTION_01',
-      faction_b_id: 'FACTION_02',
+      side_a_faction_id: 'FACTION_01',
+      side_b_faction_id: 'FACTION_02',
       proximity_gap_pct: 20.0,
-      rivalry_event_encounter_id: 'ENC_001',
+      encounter_id: 'ENC_001',
     });
     if (repo.getFactionRivalryStances('RIV_01').length !== 1) {
       throw new Error('ON CONFLICT DO UPDATE must preserve child faction_rivalry_stances rows!');
@@ -305,8 +305,8 @@ async function main() {
       () =>
         repo.upsertFactionRivalry({
           rivalry_id: 'RIV_02',
-          faction_a_id: 'FACTION_01',
-          faction_b_id: 'FACTION_01',
+          side_a_faction_id: 'FACTION_01',
+          side_b_faction_id: 'FACTION_01',
           proximity_gap_pct: 10,
         }),
       'self rivalry'
@@ -315,17 +315,17 @@ async function main() {
       () =>
         repo.upsertFactionRivalry({
           rivalry_id: 'RIV_03',
-          faction_a_id: 'FACTION_02',
-          faction_b_id: 'FACTION_01',
+          side_a_faction_id: 'FACTION_02',
+          side_b_faction_id: 'FACTION_01',
           proximity_gap_pct: 10,
         }),
       'mirrored duplicate rivalry pair'
     );
 
-    // 7. Verify DRAFT encounter allows null root_state_id, PUBLISHED requires it, and cross-encounter transition is blocked
+    // 7. Verify DRAFT encounter allows null state_id, PUBLISHED requires it, and cross-encounter transition is blocked
     repo.upsertEncounter({
       encounter_id: 'ENC_002',
-      root_state_id: null,
+      state_id: null,
       hook_text_group_id: 'TXT_ENC_002_HOOK',
       is_global_random: 0,
       location_label: 'Misty Ford',
@@ -344,15 +344,25 @@ async function main() {
     repo.upsertEncounterState({
       state_id: 'ENC_002_S01_ENTRY',
       encounter_id: 'ENC_002',
-      state_type: 'ENTRY',
+      state_type: 'NARRATIVE',
       narrative_text_group_id: 'TXT_ENC_002_S01',
     });
+    assertThrows(
+      () =>
+        repo.upsertEncounterState({
+          state_id: 'ENC_002_S02_BAD',
+          encounter_id: 'ENC_002',
+          state_type: 'ENTRY',
+          narrative_text_group_id: 'TXT_ENC_002_S02',
+        }),
+      'invalid legacy state_type ENTRY'
+    );
     assertThrows(
       () =>
         repo.upsertEncounterTransition({
           transition_id: 'ENC_002_S01_ENTRY_T01',
           source_state_id: 'ENC_002_S01_ENTRY',
-          trigger_mode: 'CHOICE',
+          trigger_mode: 'PLAYER_CHOICE',
           complexity: 'SIMPLE',
           allowed_consumables: [],
           consumable_effects: {},
@@ -370,7 +380,7 @@ async function main() {
     await loop1.startRun({ runId: 'RUN_20261130_A', characterName: 'Runner A', backgroundId: 'BG_01', profileId: 'PROF_01' });
 
     db.run(
-      `INSERT INTO codex_creatures (profile_id, creature_id, discovery_state, times_encountered, times_resolved, first_seen_run_id)
+      `INSERT INTO codex_creatures (profile_id, creature_id, discovery_state, times_encountered, times_resolved, run_id)
        VALUES ('PROF_01', 'CRT_001', 'DISCOVERED', 1, 1, 'RUN_20261130_A');`
     );
 
@@ -400,7 +410,7 @@ async function main() {
       throw new Error(`Expected reload-safe instance_id 00000002, got ${snapB.inventory[0]?.instance_id}`);
     }
 
-    // Deleting RUN_20261130_A cascades its child run_* rows and sets codex_creatures.first_seen_run_id to NULL
+    // Deleting RUN_20261130_A cascades its child run_* rows and sets codex_creatures.run_id to NULL
     restoredDb.run(`DELETE FROM character_runs WHERE run_id = 'RUN_20261130_A';`);
     const remInvA = restoredDb.query(`SELECT * FROM run_inventory WHERE run_id = 'RUN_20261130_A';`);
     const codexRow = restoredDb.queryOne(
@@ -409,8 +419,8 @@ async function main() {
     if (remInvA.length !== 0) {
       throw new Error('ON DELETE CASCADE failed to remove run_inventory rows for deleted run.');
     }
-    if (!codexRow || codexRow.first_seen_run_id !== null) {
-      throw new Error('ON DELETE SET NULL failed to preserve codex_creatures with null first_seen_run_id.');
+    if (!codexRow || codexRow.run_id !== null) {
+      throw new Error('ON DELETE SET NULL failed to preserve codex_creatures with null run_id.');
     }
 
     restoredDb.close();

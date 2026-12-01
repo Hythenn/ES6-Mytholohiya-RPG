@@ -33,6 +33,7 @@ export const STATIC_CATALOG_TABLES = Object.freeze([
   'world_time_cycles',
   'world_weathers',
   'world_environments',
+  'world_environment_layers',
   'factions',
   'faction_rivalry_stance_types',
   'story_arcs',

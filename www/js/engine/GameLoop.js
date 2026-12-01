@@ -9,6 +9,10 @@
 
 import { GAME_STATES } from '../core/StateManager.js';
 import { IdValidator } from '../core/IdValidator.js';
+import {
+  RARE_SNOWY_CHANCE,
+  HIGH_ALTITUDE_INDICATORS,
+} from '../data/world_configs.js';
 
 function safeJsonParse(raw, fallback) {
   if (raw === null || raw === undefined) {
@@ -61,6 +65,8 @@ export class GameLoop {
     this._isTicking = false;
     this._tickCount = 0;
     this._activeRunId = null;
+    this._previousWeather = null;
+    this._previousTimeOfDay = null;
     this._instanceCounter = 0;
   }
 
@@ -209,7 +215,7 @@ export class GameLoop {
            WHERE encounter_id = ?
            ORDER BY CASE WHEN state_id = ? THEN 0 ELSE 1 END, state_id ASC
            LIMIT 1;`,
-          [firstEncounter.encounter_id, firstEncounter.root_state_id || '']
+          [firstEncounter.encounter_id, firstEncounter.state_id || '']
         )
       : null;
 
@@ -219,18 +225,18 @@ export class GameLoop {
     const stats = safeJsonParse(bgRow.base_stats, {});
     const startingItems = safeJsonParse(bgRow.starting_items, []);
     const startingTags = safeJsonParse(bgRow.starting_tags, []);
-    const factions = this._db.query(`SELECT * FROM factions ORDER BY group_id ASC;`);
+    const factions = this._db.query(`SELECT * FROM factions ORDER BY faction_id ASC;`);
 
     this._db.transaction(() => {
       // 1. Insert character_runs
       this._db.run(
         `INSERT INTO character_runs
           (run_id, character_name, background_id, difficulty, roll_penalty, encounter_count,
-           current_time_of_day, time_accumulator, current_weather, weather_accumulator,
-           weather_threshold, active_encounter_id, active_state_id, active_local_vars,
+           time_of_day_key, time_accumulator, weather_key, weather_accumulator,
+           weather_threshold, encounter_id, state_id, active_local_vars,
            hp_current, hp_max, remnants, spirit_threat,
            stat_str, stat_dex, stat_con, stat_int, stat_wis, stat_cha,
-           current_environment_key, profile_id)
+           environment_key, profile_id)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
         [
           runId,
@@ -243,7 +249,7 @@ export class GameLoop {
           0,
           weatherRow.weather_key,
           0,
-          3,
+          options.weatherThreshold ?? 40,
           activeEncounterId,
           activeStateId,
           '{}',
@@ -268,9 +274,9 @@ export class GameLoop {
         const standing = fac.default_standing ?? 0;
         this._db.run(
           `INSERT INTO run_faction_reputations
-            (run_id, group_id, current_standing, reputation_tier, updated_at, marked_enemy_by_rivalry)
+            (run_id, faction_id, current_standing, reputation_tier, updated_at, marked_enemy_by_rivalry)
            VALUES (?, ?, ?, ?, ?, ?);`,
-          [runId, fac.group_id, standing, deriveReputationTier(standing), nowIso, 0]
+          [runId, fac.faction_id, standing, deriveReputationTier(standing), nowIso, 0]
         );
       }
 
@@ -293,7 +299,7 @@ export class GameLoop {
         const tagKey = IdValidator.normalize(rawTag, { domain: 'WORLD_TAG' });
         this._db.run(
           `INSERT INTO run_world_tags
-            (run_id, tag_key, is_permanent, remaining_encounters, max_ttl, refresh_policy, source_encounter_id)
+            (run_id, tag_key, is_permanent, remaining_encounters, max_ttl, refresh_policy, encounter_id)
            VALUES (?, ?, ?, ?, ?, ?, ?);`,
           [runId, tagKey, 1, null, null, 'PERMANENT', null]
         );
@@ -311,6 +317,8 @@ export class GameLoop {
     });
 
     this._activeRunId = runId;
+    this._previousWeather = weatherRow.weather_key;
+    this._previousTimeOfDay = timeRow.time_of_day_key;
     this._tickCount = 0;
 
     // Transition to RUN_ACTIVE if not already in RUN_ACTIVE
@@ -454,7 +462,7 @@ export class GameLoop {
     return {
       run,
       reputations: this._db.query(
-        `SELECT * FROM run_faction_reputations WHERE run_id = ? ORDER BY group_id ASC;`,
+        `SELECT * FROM run_faction_reputations WHERE run_id = ? ORDER BY faction_id ASC;`,
         [this._activeRunId]
       ),
       inventory: this._db.query(
@@ -480,6 +488,44 @@ export class GameLoop {
     };
   }
 
+  /**
+   * Build a dynamic storytelling context object from the active run snapshot
+   * for NarrativeTextManager (includes weather, previous_weather, time_of_day,
+   * previous_time_of_day, world_tags, resolved_encounters, and local vars).
+   * @returns {Record<string, any>|null}
+   */
+  getNarrativeContext() {
+    const snap = this.getActiveRunSnapshot();
+    if (!snap) return null;
+    const { run, worldTags, encounterHistory } = snap;
+    const curWeather = run.weather_key ?? run.current_weather ?? '';
+    const curTime = run.time_of_day_key ?? run.current_time_of_day ?? '';
+    const curEnv = run.environment_key ?? run.current_environment_key ?? '';
+    return {
+      run_id: run.run_id,
+      character_name: run.character_name,
+      background_id: run.background_id,
+      difficulty: run.difficulty,
+      encounter_count: run.encounter_count,
+      weather: curWeather,
+      current_weather: curWeather,
+      previous_weather: this._previousWeather || curWeather,
+      time_of_day: curTime,
+      current_time_of_day: curTime,
+      previous_time_of_day: this._previousTimeOfDay || curTime,
+      environment: curEnv,
+      current_environment_key: curEnv,
+      hp_current: run.hp_current,
+      hp_max: run.hp_max,
+      spirit_threat: run.spirit_threat,
+      world_tags: worldTags.map((t) => t.tag_key),
+      resolved_encounters: encounterHistory
+        .filter((h) => h.resolution_status === 'RESOLVED')
+        .map((h) => h.encounter_id),
+      vars: safeJsonParse(run.active_local_vars, {}),
+    };
+  }
+
   // ---------------------------------------------------------------------------
   // Internal Tick Handlers
   // ---------------------------------------------------------------------------
@@ -491,16 +537,17 @@ export class GameLoop {
 
     const nextEncounterCount = run.encounter_count + 1;
     let nextTimeAccum = run.time_accumulator + timeCost;
-    let nextTimeOfDay = run.current_time_of_day;
+    let nextTimeOfDay = run.time_of_day_key;
     let clockChanged = false;
 
     // Advance time of day every 2 time points
     if (nextTimeAccum >= 2) {
       const timeCycles = this._db.query(`SELECT * FROM world_time_cycles ORDER BY sort_order ASC;`);
       if (timeCycles.length > 1) {
+        this._previousTimeOfDay = run.time_of_day_key ?? run.current_time_of_day;
         const cur = timeCycles.find((t) => t.time_of_day_key === nextTimeOfDay);
-        const targetByNext = cur && cur.next_time_key
-          ? timeCycles.find((t) => t.time_of_day_key === cur.next_time_key)
+        const targetByNext = cur && cur.next_time_of_day_key
+          ? timeCycles.find((t) => t.time_of_day_key === cur.next_time_of_day_key)
           : null;
         if (targetByNext) {
           nextTimeOfDay = targetByNext.time_of_day_key;
@@ -514,14 +561,15 @@ export class GameLoop {
     }
 
     let nextWeatherAccum = run.weather_accumulator + weatherCost;
-    let nextWeather = run.current_weather;
+    let nextWeather = run.weather_key;
     let weatherChanged = false;
 
     if (nextWeatherAccum >= run.weather_threshold) {
       const weathers = this._db.query(`SELECT * FROM world_weathers ORDER BY weather_key ASC;`);
       if (weathers.length > 1) {
-        const curIdx = weathers.findIndex((w) => w.weather_key === nextWeather);
-        nextWeather = weathers[(curIdx + 1) % weathers.length].weather_key;
+        this._previousWeather = run.weather_key ?? run.current_weather;
+        const rng = typeof stepInput.rng === 'function' ? stepInput.rng : Math.random;
+        nextWeather = this._pickNextWeather(weathers, nextWeather, run.environment_key, rng);
         nextWeatherAccum = 0;
         weatherChanged = true;
       }
@@ -537,9 +585,9 @@ export class GameLoop {
       this._db.run(
         `UPDATE character_runs
          SET encounter_count = ?,
-             current_time_of_day = ?,
+             time_of_day_key = ?,
              time_accumulator = ?,
-             current_weather = ?,
+             weather_key = ?,
              weather_accumulator = ?,
              hp_current = ?,
              spirit_threat = ?
@@ -596,12 +644,12 @@ export class GameLoop {
       }
 
       // Update encounter history counter if an active encounter exists
-      if (run.active_encounter_id) {
+      if (run.encounter_id) {
         this._db.run(
           `UPDATE run_encounter_history
            SET last_encounter_count = ?
            WHERE run_id = ? AND encounter_id = ?;`,
-          [nextEncounterCount, run.run_id, run.active_encounter_id]
+          [nextEncounterCount, run.run_id, run.encounter_id]
         );
       }
     });
@@ -610,7 +658,7 @@ export class GameLoop {
       runId: run.run_id,
       tickCount: this._tickCount,
       encounterCount: nextEncounterCount,
-      stateId: run.active_state_id,
+      stateId: run.state_id,
       message: `Turn ${nextEncounterCount} stepped (HP ${nextHp}/${run.hp_max}).`,
     });
 
@@ -699,6 +747,71 @@ export class GameLoop {
     const dbMax = row ? Number(row.max_id) : 0;
     this._instanceCounter = Math.max(this._instanceCounter, dbMax) + 1;
     return IdValidator.formatNumeric(this._instanceCounter);
+  }
+
+  /**
+   * Check whether an environment_key represents a high-altitude location
+   * (via ambient_tags or display_name/environment_key keywords).
+   * @param {string|null} environmentKey
+   * @returns {boolean}
+   */
+  _isHighAltitudeLocation(environmentKey) {
+    if (!environmentKey) return false;
+    const envRow = this._db.queryOne(
+      `SELECT environment_key, display_name, ambient_tags FROM world_environments WHERE environment_key = ?;`,
+      [environmentKey]
+    );
+    if (!envRow) return false;
+
+    const tags = safeJsonParse(envRow.ambient_tags, []);
+    const tagSet = new Set(
+      (Array.isArray(tags) ? tags : []).map((t) => String(t).trim().toUpperCase())
+    );
+    for (const indicator of HIGH_ALTITUDE_INDICATORS) {
+      if (tagSet.has(indicator)) return true;
+    }
+
+    const haystack = `${envRow.environment_key || ''} ${envRow.display_name || ''}`.toUpperCase();
+    return HIGH_ALTITUDE_INDICATORS.some((indicator) => haystack.includes(indicator));
+  }
+
+  /**
+   * Select the next weather from world_weathers using base_weight,
+   * with an ultra-rare 0.0002 chance for SNOWY only in high-altitude locations.
+   * @param {Array<Record<string, any>>} weathers
+   * @param {string} currentWeatherKey
+   * @param {string|null} environmentKey
+   * @param {Function} rng
+   * @returns {string}
+   */
+  _pickNextWeather(weathers, currentWeatherKey, environmentKey, rng = Math.random) {
+    const snowyRow = weathers.find((w) => w.weather_key === 'SNOWY');
+    if (snowyRow && this._isHighAltitudeLocation(environmentKey) && rng() < RARE_SNOWY_CHANCE) {
+      return 'SNOWY';
+    }
+
+    const weightedPool = weathers.filter(
+      (w) => w.weather_key !== 'SNOWY' && Number(w.base_weight || 0) > 0
+    );
+    if (weightedPool.length === 0) {
+      const curIdx = weathers.findIndex((w) => w.weather_key === currentWeatherKey);
+      return weathers[(curIdx + 1) % weathers.length].weather_key;
+    }
+
+    // Prefer transitioning to a different weather when multiple exist
+    const candidates = weightedPool.length > 1
+      ? weightedPool.filter((w) => w.weather_key !== currentWeatherKey)
+      : weightedPool;
+
+    const totalWeight = candidates.reduce((sum, w) => sum + Number(w.base_weight || 1), 0);
+    let cursor = rng() * totalWeight;
+    for (const w of candidates) {
+      cursor -= Number(w.base_weight || 1);
+      if (cursor <= 0) {
+        return w.weather_key;
+      }
+    }
+    return candidates[candidates.length - 1].weather_key;
   }
 
   _scheduleNextTick() {

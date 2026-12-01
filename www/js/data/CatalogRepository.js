@@ -83,20 +83,40 @@ export class CatalogRepository {
     return this._db.query(`SELECT * FROM world_environments ORDER BY environment_key ASC;`);
   }
 
+  upsertWorldEnvironmentLayer(entry) {
+    return this._upsertRecord('world_environment_layers', entry).layer_id;
+  }
+
+  getWorldEnvironmentLayers(environmentKey = null) {
+    if (environmentKey) {
+      const envId = IdValidator.normalize(environmentKey, { domain: 'WORLD_ENVIRONMENT' });
+      return this._db.query(
+        `SELECT * FROM world_environment_layers
+         WHERE environment_key = ?
+         ORDER BY z_depth DESC, sort_order ASC, layer_id ASC;`,
+        [envId]
+      );
+    }
+    return this._db.query(
+      `SELECT * FROM world_environment_layers
+       ORDER BY environment_key ASC, z_depth DESC, sort_order ASC, layer_id ASC;`
+    );
+  }
+
   // ---------------------------------------------------------------------------
   // Factions & Rivalries
   // ---------------------------------------------------------------------------
   upsertFaction(entry) {
-    return this._upsertRecord('factions', entry).group_id;
+    return this._upsertRecord('factions', entry).faction_id;
   }
 
-  getFaction(groupId) {
-    const id = IdValidator.normalize(groupId, { domain: 'FACTION' });
-    return this._db.queryOne(`SELECT * FROM factions WHERE group_id = ?;`, [id]);
+  getFaction(factionId) {
+    const id = IdValidator.normalize(factionId, { domain: 'FACTION' });
+    return this._db.queryOne(`SELECT * FROM factions WHERE faction_id = ?;`, [id]);
   }
 
   getFactions() {
-    return this._db.query(`SELECT * FROM factions ORDER BY group_id ASC;`);
+    return this._db.query(`SELECT * FROM factions ORDER BY faction_id ASC;`);
   }
 
   upsertRivalryStanceType(entry) {
@@ -249,6 +269,7 @@ export class CatalogRepository {
       world_time_cycles: (r) => this.upsertWorldTimeCycle(r),
       world_weathers: (r) => this.upsertWorldWeather(r),
       world_environments: (r) => this.upsertWorldEnvironment(r),
+      world_environment_layers: (r) => this.upsertWorldEnvironmentLayer(r),
       factions: (r) => this.upsertFaction(r),
       faction_rivalry_stance_types: (r) => this.upsertRivalryStanceType(r),
       story_arcs: (r) => this.upsertStoryArc(r),

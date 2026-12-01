@@ -24,26 +24,26 @@ export { TABLE_SCHEMAS };
  */
 export const SAMPLE_SEED_DATA = Object.freeze({
   world_time_cycles: [
-    { time_of_day_key: 'DAWN', display_name: 'Dawn', sort_order: 1, next_time_key: 'NIGHT', time_tags: '["LIGHT"]' },
-    { time_of_day_key: 'NIGHT', display_name: 'Night', sort_order: 6, next_time_key: 'DAWN', time_tags: '["DARK"]' },
+    { time_of_day_key: 'DAWN', display_name: 'Dawn', sort_order: 1, next_time_of_day_key: 'NIGHT', time_tags: '["LIGHT"]' },
+    { time_of_day_key: 'NIGHT', display_name: 'Night', sort_order: 6, next_time_of_day_key: 'DAWN', time_tags: '["DARK"]' },
   ],
   world_weathers: [
     { weather_key: 'CLEAR_SKY', display_name: 'Clear Sky', base_weight: 10, sanity_modifier: 0, weather_tags: '["CALM"]' },
     { weather_key: 'FOG_MIST', display_name: 'Fog Mist', base_weight: 6, sanity_modifier: -1, weather_tags: '["OBSCURED"]' },
   ],
   world_environments: [
-    { environment_key: 'ENV_01', display_name: 'Bamboo Grove', description_text_group_id: 'TXT_ENV_01', ambient_tags: '["FOREST"]', default_weather: 'CLEAR_SKY' },
+    { environment_key: 'ENV_01', display_name: 'Bamboo Grove', description_text_group_id: 'TXT_ENV_01', ambient_tags: '["FOREST"]', weather_key: 'CLEAR_SKY' },
   ],
   factions: [
-    { group_id: 'FACTION_01', display_name: 'Barangay Watch', group_category: 'VILLAGE', region_origin: 'Luzon', default_standing: 10, schema_status: 'PUBLISHED' },
-    { group_id: 'FACTION_02', display_name: 'Mountain Babaylan', group_category: 'SPIRITUAL', region_origin: 'Visayas', default_standing: 0, schema_status: 'PUBLISHED' },
+    { faction_id: 'FACTION_01', display_name: 'Barangay Watch', group_category: 'VILLAGE', region_origin: 'Luzon', default_standing: 10, schema_status: 'PUBLISHED' },
+    { faction_id: 'FACTION_02', display_name: 'Mountain Babaylan', group_category: 'SPIRITUAL', region_origin: 'Visayas', default_standing: 0, schema_status: 'PUBLISHED' },
   ],
   faction_rivalry_stance_types: [
     { stance_code: 'SIDE_A', display_name: 'Side with Faction A', description: 'Align with the first faction.' },
     { stance_code: 'NEITHER', display_name: 'Remain Neutral', description: 'Refuse to choose a side.' },
   ],
   story_arcs: [
-    { arc_id: 'ARC_01', main_loop_id: 'LOOP_01', internal_name: 'Mists of the Balete', description_text_group_id: 'TXT_ARC_01', default_environment: 'ENV_01', is_enabled: 1, schema_status: 'PUBLISHED' },
+    { arc_id: 'ARC_01', main_loop_id: 'LOOP_01', internal_name: 'Mists of the Balete', description_text_group_id: 'TXT_ARC_01', environment_key: 'ENV_01', is_enabled: 1, schema_status: 'PUBLISHED' },
   ],
   creatures: [
     {
@@ -59,7 +59,7 @@ export const SAMPLE_SEED_DATA = Object.freeze({
       attributes_traits: '["ILLUSION"]',
       director_tags: '["NIGHT"]',
       lore_text_group_id: 'TXT_CRT_001',
-      primary_group_id: 'FACTION_02',
+      faction_id: 'FACTION_02',
       schema_status: 'PUBLISHED',
     },
   ],
@@ -103,7 +103,7 @@ export const SAMPLE_SEED_DATA = Object.freeze({
       encounter_id: 'ENC_001',
       arc_id: 'ARC_01',
       creature_id: 'CRT_001',
-      root_state_id: 'ENC_001_S01_ENTRY',
+      state_id: 'ENC_001_S01_ENTRY',
       hook_text_group_id: 'TXT_ENC_001_HOOK',
       is_global_random: 1,
       location_label: 'Old Balete Trail',
@@ -118,7 +118,7 @@ export const SAMPLE_SEED_DATA = Object.freeze({
       sanity_weight_curve: '{}',
       initial_local_vars: '{}',
       environment_key: 'ENV_01',
-      primary_group_id: 'FACTION_02',
+      faction_id: 'FACTION_02',
       schema_status: 'PUBLISHED',
     },
   ],
@@ -126,7 +126,7 @@ export const SAMPLE_SEED_DATA = Object.freeze({
     {
       state_id: 'ENC_001_S01_ENTRY',
       encounter_id: 'ENC_001',
-      state_type: 'ENTRY',
+      state_type: 'NARRATIVE',
       narrative_text_group_id: 'TXT_ENC_001_S01',
     },
     {
@@ -141,7 +141,7 @@ export const SAMPLE_SEED_DATA = Object.freeze({
     {
       transition_id: 'ENC_001_S01_ENTRY_T01',
       source_state_id: 'ENC_001_S01_ENTRY',
-      trigger_mode: 'CHOICE',
+      trigger_mode: 'PLAYER_CHOICE',
       sort_order: 1,
       choice_text: 'Invert your shirt and walk calmly.',
       complexity: 'SIMPLE',
@@ -151,7 +151,7 @@ export const SAMPLE_SEED_DATA = Object.freeze({
     },
   ],
   faction_rivalries: [
-    { rivalry_id: 'RIV_01', faction_a_id: 'FACTION_01', faction_b_id: 'FACTION_02', proximity_gap_pct: 15.0, rivalry_event_encounter_id: 'ENC_001', is_active: 1 },
+    { rivalry_id: 'RIV_01', side_a_faction_id: 'FACTION_01', side_b_faction_id: 'FACTION_02', proximity_gap_pct: 15.0, encounter_id: 'ENC_001', is_active: 1 },
   ],
   faction_rivalry_stances: [
     { rivalry_id: 'RIV_01', stance_code: 'SIDE_A' },
@@ -427,9 +427,28 @@ export class ContentCrudService {
       for (const table of STATIC_CATALOG_TABLES) {
         const rows = Array.isArray(seedData[table]) ? seedData[table] : [];
         let count = 0;
+
+        // Preserve existing world_time_cycles (e.g. 12-segment cycle) to avoid sort_order collisions
+        if (table === 'world_time_cycles' && this._db.queryOne('SELECT 1 AS ok FROM world_time_cycles LIMIT 1;')) {
+          inserted[table] = 0;
+          continue;
+        }
+
         const schema = this.getTableSchema(table);
         for (const rawRow of rows) {
-          const normalized = this.validateAndNormalize(table, rawRow, { deferForeignKeys: true });
+          let rowToSeed = rawRow;
+          if (table === 'world_environments' && rawRow.weather_key) {
+            const weatherExists = this._db.queryOne(
+              'SELECT 1 AS ok FROM world_weathers WHERE weather_key = ? LIMIT 1;',
+              [rawRow.weather_key]
+            );
+            if (!weatherExists) {
+              const firstWeather = this._db.queryOne('SELECT weather_key FROM world_weathers ORDER BY base_weight DESC LIMIT 1;');
+              rowToSeed = { ...rawRow, weather_key: firstWeather ? firstWeather.weather_key : null };
+            }
+          }
+
+          const normalized = this.validateAndNormalize(table, rowToSeed, { deferForeignKeys: true });
           const pkObj = this._extractPk(schema, normalized);
           if (this.readOne(table, pkObj)) {
             continue;

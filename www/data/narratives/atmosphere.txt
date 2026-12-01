@@ -1,0 +1,3 @@
+# Shared Atmospheric & Weather Snippets (.txt)
+# Reference these from any encounter file using {{@GROUP_ID}} or {{?35%:{{@GROUP_ID}}}}.
+# See FORMAT_GUIDE.txt for syntax rules.

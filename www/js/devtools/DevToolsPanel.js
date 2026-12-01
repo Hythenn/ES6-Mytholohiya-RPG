@@ -7,23 +7,56 @@
  * and the active Session Run .txt log.
  */
 
+import { StoryGraphView } from './StoryGraphView.js';
+import { NarrativeTesterView } from './NarrativeTesterView.js';
+import { BalanceTunerView } from './BalanceTunerView.js';
+import { EnvironmentStudioView } from './EnvironmentStudioView.js';
+
 export class DevToolsPanel {
   /**
    * @param {Object} deps
    * @param {HTMLElement} deps.container
    * @param {import('./ContentCrudService.js').ContentCrudService} deps.crudService
    * @param {import('./TxtLogService.js').TxtLogService} deps.logService
+   * @param {import('./StoryGraphService.js').StoryGraphService} [deps.graphService]
+   * @param {import('../data/NarrativeTextManager.js').NarrativeTextManager} [deps.narrativeManager]
+   * @param {import('./BalancePatchService.js').BalancePatchService} [deps.balanceService]
    * @param {import('../core/EventBus.js').EventBus} [deps.eventBus]
    */
-  constructor({ container, crudService, logService, eventBus = null }) {
+  constructor({
+    container,
+    crudService,
+    logService,
+    graphService = null,
+    narrativeManager = null,
+    balanceService = null,
+    channel = null,
+    onEnterSandbox = null,
+    onExitSandbox = null,
+    onResetBrowserDb = null,
+    eventBus = null,
+  }) {
     if (!container) {
       throw new Error('DevToolsPanel requires a mount container HTMLElement.');
     }
     this._container = container;
     this._crud = crudService;
     this._logs = logService;
+    this._graphService = graphService;
+    this._narrativeManager = narrativeManager;
+    this._balanceService = balanceService;
+    this._channel = channel;
+    this._onEnterSandbox = onEnterSandbox;
+    this._onExitSandbox = onExitSandbox;
+    this._onResetBrowserDb = onResetBrowserDb;
     this._eventBus = eventBus;
 
+    this._inSandbox = false;
+    this._activeTab = 'tables'; // 'tables' | 'graph' | 'narrative' | 'balance' | 'env'
+    this._graphView = null;
+    this._narrativeView = null;
+    this._balanceView = null;
+    this._envStudioView = null;
     this._selectedTable = 'factions';
     this._editingPk = null;
     this._statusMessage = '';
@@ -46,11 +79,48 @@ export class DevToolsPanel {
   }
 
   destroy() {
+    if (this._graphView) {
+      this._graphView.destroy();
+      this._graphView = null;
+    }
+    if (this._narrativeView) {
+      this._narrativeView.destroy();
+      this._narrativeView = null;
+    }
+    if (this._balanceView) {
+      this._balanceView.destroy();
+      this._balanceView = null;
+    }
+    if (this._envStudioView) {
+      this._envStudioView.destroy();
+      this._envStudioView = null;
+    }
     for (const unsub of this._unsubscribers) {
       unsub();
     }
     this._unsubscribers = [];
     this._container.innerHTML = '';
+  }
+
+  /**
+   * Switch to Tables & Logs tab, select a table, and open a specific record in the Edit form.
+   * @param {string} tableName
+   * @param {Record<string, any>} pkObj
+   */
+  jumpToRecord(tableName, pkObj) {
+    this._setActiveTab('tables');
+    this._selectedTable = tableName;
+    const row = this._crud.readOne(tableName, pkObj);
+    this._editingPk = row ? pkObj : null;
+    this._renderTableOptions();
+    this._renderRecords();
+    this._renderForm(row);
+    this._setStatus(
+      row
+        ? `Jumped from Story Graph to "${tableName}" record ${JSON.stringify(pkObj)}.`
+        : `Record ${JSON.stringify(pkObj)} not found in "${tableName}".`,
+      row ? 'info' : 'error'
+    );
   }
 
   _bindEvents() {
@@ -64,6 +134,20 @@ export class DevToolsPanel {
   _renderShell() {
     this._container.innerHTML = `
       <div class="devtools-panel">
+        <div class="devtools-tabs" role="tablist">
+          <button type="button" id="dt-tab-btn-tables" class="devtools-tab active" role="tab">Tables &amp; Logs</button>
+          <button type="button" id="dt-tab-btn-env" class="devtools-tab" role="tab">Environment Studio</button>
+          ${this._graphService ? '<button type="button" id="dt-tab-btn-graph" class="devtools-tab" role="tab">Story Graph</button>' : ''}
+          ${this._narrativeManager ? '<button type="button" id="dt-tab-btn-narrative" class="devtools-tab" role="tab">Narrative Tester</button>' : ''}
+          ${this._balanceService ? '<button type="button" id="dt-tab-btn-balance" class="devtools-tab" role="tab">Balance &amp; Patches</button>' : ''}
+        </div>
+
+        <div id="dt-sandbox-banner" class="devtools-sandbox-banner" hidden>
+          <span><strong>SANDBOX MODE:</strong> In-memory sample data only. Changes will NOT be saved to your database and are discarded on refresh.</span>
+          <button type="button" id="dt-btn-exit-sandbox">Exit Sandbox</button>
+        </div>
+
+        <div id="dt-tab-tables" class="devtools-tab-pane">
         <div class="devtools-toolbar">
           <label class="devtools-field-inline">
             <span>Table:</span>
@@ -71,12 +155,13 @@ export class DevToolsPanel {
           </label>
           <div class="devtools-actions">
             <button type="button" id="dt-btn-new">New Record</button>
-            <button type="button" id="dt-btn-seed">Seed Sample Catalog</button>
+            <button type="button" id="dt-btn-seed">Seed Sample (Sandbox)</button>
             <details id="dt-danger-menu" class="devtools-dropdown">
               <summary class="devtools-dropdown-toggle danger">Danger Actions &#9662;</summary>
               <div class="devtools-dropdown-menu">
                 <button type="button" id="dt-btn-clear-table" class="danger">Clear Selected Table</button>
                 <button type="button" id="dt-btn-clear-runtime" class="danger">Clear Runtime Tables</button>
+                ${this._onResetBrowserDb ? '<button type="button" id="dt-btn-reset-disk" class="danger">Reset DB from Disk (.sqlite)</button>' : ''}
               </div>
             </details>
           </div>
@@ -139,8 +224,80 @@ export class DevToolsPanel {
             <pre id="dt-run-log-view" class="devtools-log-view"></pre>
           </section>
         </div>
+        </div>
+
+        <div id="dt-tab-env" class="devtools-tab-pane" hidden></div>
+        <div id="dt-tab-graph" class="devtools-tab-pane" hidden></div>
+        <div id="dt-tab-narrative" class="devtools-tab-pane" hidden></div>
+        <div id="dt-tab-balance" class="devtools-tab-pane" hidden></div>
       </div>
     `;
+
+    const tabTablesBtn = this._container.querySelector('#dt-tab-btn-tables');
+    const tabEnvBtn = this._container.querySelector('#dt-tab-btn-env');
+    const tabGraphBtn = this._container.querySelector('#dt-tab-btn-graph');
+    const tabNarrativeBtn = this._container.querySelector('#dt-tab-btn-narrative');
+    const tabBalanceBtn = this._container.querySelector('#dt-tab-btn-balance');
+    if (tabTablesBtn) {
+      tabTablesBtn.addEventListener('click', () => this._setActiveTab('tables'));
+    }
+    if (tabEnvBtn) {
+      tabEnvBtn.addEventListener('click', () => this._setActiveTab('env'));
+    }
+    if (tabGraphBtn) {
+      tabGraphBtn.addEventListener('click', () => this._setActiveTab('graph'));
+    }
+    if (tabNarrativeBtn) {
+      tabNarrativeBtn.addEventListener('click', () => this._setActiveTab('narrative'));
+    }
+    if (tabBalanceBtn) {
+      tabBalanceBtn.addEventListener('click', () => this._setActiveTab('balance'));
+    }
+
+    const envContainer = this._container.querySelector('#dt-tab-env');
+    if (envContainer) {
+      this._envStudioView = new EnvironmentStudioView({
+        container: envContainer,
+        crudService: this._crud,
+        channel: this._channel,
+        onDataChanged: () => {
+          this._renderTableOptions();
+          this._renderRecords();
+          this._renderLogs();
+        },
+      });
+      this._envStudioView.mount();
+    }
+
+    if (this._graphService) {
+      const graphContainer = this._container.querySelector('#dt-tab-graph');
+      this._graphView = new StoryGraphView({
+        container: graphContainer,
+        graphService: this._graphService,
+        onJumpToRecord: (tableName, pkObj) => this.jumpToRecord(tableName, pkObj),
+      });
+      this._graphView.mount();
+    }
+
+    if (this._narrativeManager) {
+      const narrativeContainer = this._container.querySelector('#dt-tab-narrative');
+      this._narrativeView = new NarrativeTesterView({
+        container: narrativeContainer,
+        narrativeManager: this._narrativeManager,
+        crudService: this._crud,
+      });
+      this._narrativeView.mount();
+    }
+
+    if (this._balanceService) {
+      const balanceContainer = this._container.querySelector('#dt-tab-balance');
+      this._balanceView = new BalanceTunerView({
+        container: balanceContainer,
+        balanceService: this._balanceService,
+        onDataChanged: () => this._refreshAll(),
+      });
+      this._balanceView.mount();
+    }
 
     this._container.querySelector('#dt-table-select').addEventListener('change', (e) => {
       this._selectedTable = e.target.value;
@@ -156,18 +313,69 @@ export class DevToolsPanel {
       this._setStatus(`Ready to create a new record in "${this._selectedTable}".`, 'info');
     });
 
-    this._container.querySelector('#dt-btn-seed').addEventListener('click', () => {
+    this._container.querySelector('#dt-btn-seed').addEventListener('click', async () => {
       try {
-        const res = this._crud.seedSampleCatalog();
-        const total = Object.values(res).reduce((a, b) => a + b, 0);
-        this._setStatus(`Seeded ${total} sample catalog record(s).`, 'success');
-        this._refreshAll();
+        if (this._onEnterSandbox) {
+          const sb = await this._onEnterSandbox();
+          this._applyServices(sb, true);
+          this._editingPk = null;
+          this._setStatus('Entered temporary in-memory Sandbox with sample catalog data. Refresh or click Exit Sandbox to discard.', 'success');
+          this._refreshAll();
+        } else {
+          const res = this._crud.seedSampleCatalog();
+          const total = Object.values(res).reduce((a, b) => a + b, 0);
+          this._setStatus(`Seeded ${total} sample catalog record(s).`, 'success');
+          this._refreshAll();
+        }
       } catch (err) {
         this._setStatus(err.message, 'error');
       }
     });
 
+    const exitSandboxBtn = this._container.querySelector('#dt-btn-exit-sandbox');
+    if (exitSandboxBtn) {
+      exitSandboxBtn.addEventListener('click', () => {
+        if (!this._onExitSandbox) return;
+        const real = this._onExitSandbox();
+        this._applyServices(real, false);
+        this._editingPk = null;
+        this._setStatus('Exited Sandbox and restored your real database.', 'info');
+        this._refreshAll();
+      });
+    }
+
     const dangerMenu = this._container.querySelector('#dt-danger-menu');
+
+    const resetDiskBtn = this._container.querySelector('#dt-btn-reset-disk');
+    if (resetDiskBtn && this._onResetBrowserDb) {
+      resetDiskBtn.addEventListener('click', () => {
+        if (dangerMenu) dangerMenu.open = false;
+        this._confirmDangerousAction({
+          actionKey: 'reset_disk_db',
+          title: 'Reset Browser DB from Disk (.sqlite)',
+          message: 'Clear browser-cached SQLite changes and reload fresh from db/mytholohiya.sqlite? Any unsaved browser-only edits or runs will be lost.',
+          onConfirm: async () => {
+            try {
+              if (this._inSandbox && this._onExitSandbox) {
+                const real = this._onExitSandbox();
+                this._applyServices(real, false);
+              }
+              const loadedFromDisk = await this._onResetBrowserDb();
+              this._editingPk = null;
+              this._setStatus(
+                loadedFromDisk
+                  ? 'Reloaded fresh database from db/mytholohiya.sqlite.'
+                  : 'Disk .sqlite not reachable; initialized clean schema.',
+                'info'
+              );
+              this._refreshAll();
+            } catch (err) {
+              this._setStatus(`Reset failed: ${err.message}`, 'error');
+            }
+          },
+        });
+      });
+    }
 
     this._container.querySelector('#dt-btn-clear-table').addEventListener('click', () => {
       if (dangerMenu) dangerMenu.open = false;
@@ -238,11 +446,84 @@ export class DevToolsPanel {
     });
   }
 
+  _applyServices({ crudService, graphService, balanceService }, inSandbox) {
+    this._crud = crudService;
+    this._graphService = graphService ?? this._graphService;
+    this._balanceService = balanceService ?? this._balanceService;
+    this._inSandbox = Boolean(inSandbox);
+
+    const banner = this._container.querySelector('#dt-sandbox-banner');
+    if (banner) banner.hidden = !this._inSandbox;
+
+    if (this._graphView && this._graphService) {
+      this._graphView._service = this._graphService;
+    }
+    if (this._narrativeView) {
+      this._narrativeView._crud = this._crud;
+    }
+    if (this._balanceView && this._balanceService) {
+      this._balanceView._service = this._balanceService;
+    }
+    if (this._envStudioView) {
+      this._envStudioView.setCrudService(this._crud);
+    }
+  }
+
+  _setActiveTab(tab) {
+    this._activeTab = tab;
+    const tablesPane = this._container.querySelector('#dt-tab-tables');
+    const envPane = this._container.querySelector('#dt-tab-env');
+    const graphPane = this._container.querySelector('#dt-tab-graph');
+    const narrativePane = this._container.querySelector('#dt-tab-narrative');
+    const balancePane = this._container.querySelector('#dt-tab-balance');
+    const tablesBtn = this._container.querySelector('#dt-tab-btn-tables');
+    const envBtn = this._container.querySelector('#dt-tab-btn-env');
+    const graphBtn = this._container.querySelector('#dt-tab-btn-graph');
+    const narrativeBtn = this._container.querySelector('#dt-tab-btn-narrative');
+    const balanceBtn = this._container.querySelector('#dt-tab-btn-balance');
+
+    if (tablesPane) tablesPane.hidden = tab !== 'tables';
+    if (envPane) envPane.hidden = tab !== 'env';
+    if (graphPane) graphPane.hidden = tab !== 'graph';
+    if (narrativePane) narrativePane.hidden = tab !== 'narrative';
+    if (balancePane) balancePane.hidden = tab !== 'balance';
+    if (tablesBtn) tablesBtn.classList.toggle('active', tab === 'tables');
+    if (envBtn) envBtn.classList.toggle('active', tab === 'env');
+    if (graphBtn) graphBtn.classList.toggle('active', tab === 'graph');
+    if (narrativeBtn) narrativeBtn.classList.toggle('active', tab === 'narrative');
+    if (balanceBtn) balanceBtn.classList.toggle('active', tab === 'balance');
+
+    if (this._envStudioView) {
+      this._envStudioView.setActive(tab === 'env');
+    }
+    if (tab === 'graph' && this._graphView) {
+      this._graphView.refresh();
+    }
+    if (tab === 'narrative' && this._narrativeView) {
+      this._narrativeView.refresh();
+    }
+    if (tab === 'balance' && this._balanceView) {
+      this._balanceView.refresh();
+    }
+  }
+
   _refreshAll() {
     this._renderTableOptions();
     this._renderRecords();
     this._renderForm();
     this._renderLogs();
+    if (this._envStudioView && this._activeTab === 'env') {
+      this._envStudioView.refresh();
+    }
+    if (this._graphView) {
+      this._graphView.refresh();
+    }
+    if (this._narrativeView) {
+      this._narrativeView.refresh();
+    }
+    if (this._balanceView) {
+      this._balanceView.refresh();
+    }
   }
 
   _renderTableOptions() {

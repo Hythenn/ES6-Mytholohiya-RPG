@@ -2,6 +2,9 @@
  * Standalone Dev Tools Window / Tab Entrypoint
  * Runs in a separate browser tab or popup window (devtools.html) and stays
  * synchronized in real time with the Game tab via BroadcastChannel + localStorage.
+ *
+ * Initial catalog data is loaded directly from db/mytholohiya.sqlite via DatabaseConnection.
+ * "Seed Sample (Sandbox)" runs in an isolated in-memory copy that is never persisted.
  */
 
 import { EventBus } from '../core/EventBus.js';
@@ -9,11 +12,14 @@ import {
   DatabaseConnection,
   KeyValueStorageAdapter,
 } from '../data/DatabaseConnection.js';
+import { NarrativeTextManager } from '../data/NarrativeTextManager.js';
 import { ContentCrudService } from './ContentCrudService.js';
 import { TxtLogService } from './TxtLogService.js';
+import { StoryGraphService } from './StoryGraphService.js';
+import { BalancePatchService } from './BalancePatchService.js';
 import { DevToolsPanel } from './DevToolsPanel.js';
 
-const SYNC_CHANNEL_NAME = 'mytholohiya_v2_sync';
+const SYNC_CHANNEL_NAME = 'mytholohiya_sync';
 
 async function bootstrapDevToolsWindow() {
   const eventBus = new EventBus();
@@ -24,14 +30,18 @@ async function bootstrapDevToolsWindow() {
     ? new KeyValueStorageAdapter(localStorage)
     : undefined;
 
-  const db = new DatabaseConnection({ storageAdapter });
-  await db.init();
+  const realDb = new DatabaseConnection({ storageAdapter });
+  await realDb.init();
 
-  const fkPragma = db.getForeignKeysPragma();
-  const tableCount = db.listTables().length;
+  const fkPragma = realDb.getForeignKeysPragma();
+  const tableCount = realDb.listTables().length;
   eventBus.emit('db:connected', { foreignKeys: fkPragma, tableCount, window: 'devtools' });
 
-  const crudService = new ContentCrudService(db, eventBus);
+  const realCrud = new ContentCrudService(realDb, eventBus);
+  const realGraph = new StoryGraphService(realDb);
+  const narrativeManager = new NarrativeTextManager();
+  const realBalance = new BalancePatchService({ crudService: realCrud, eventBus });
+
   const stageEl = document.getElementById('stage');
   const fkBadgeEl = document.getElementById('dt-fk-badge');
   const gameStateBadgeEl = document.getElementById('dt-game-state-badge');
@@ -39,13 +49,8 @@ async function bootstrapDevToolsWindow() {
 
   fkBadgeEl.textContent = `SQLite FK=${fkPragma} (${tableCount} tables)`;
 
-  const panel = new DevToolsPanel({
-    container: stageEl,
-    crudService,
-    logService,
-    eventBus,
-  });
-  panel.mount();
+  let inSandbox = false;
+  let sandboxDb = null;
 
   const channel = typeof BroadcastChannel !== 'undefined'
     ? new BroadcastChannel(SYNC_CHANNEL_NAME)
@@ -53,10 +58,80 @@ async function bootstrapDevToolsWindow() {
 
   let isApplyingRemote = false;
 
-  const persistAndNotify = async () => {
-    if (isApplyingRemote) return;
+  const enterSandbox = async () => {
+    if (sandboxDb) {
+      sandboxDb.close();
+      sandboxDb = null;
+    }
+    inSandbox = true;
+    const cloneBytes = realDb.exportBinary();
+    sandboxDb = new DatabaseConnection({ seedDbUrl: null });
     try {
-      await db.save();
+      await sandboxDb.init(cloneBytes);
+
+      const sandboxCrud = new ContentCrudService(sandboxDb, eventBus);
+      const sandboxGraph = new StoryGraphService(sandboxDb);
+      const sandboxBalance = new BalancePatchService({ crudService: sandboxCrud, eventBus });
+      sandboxCrud.seedSampleCatalog();
+
+      fkBadgeEl.textContent = `SANDBOX (In-Memory | ${tableCount} tables)`;
+      return {
+        crudService: sandboxCrud,
+        graphService: sandboxGraph,
+        balanceService: sandboxBalance,
+      };
+    } catch (err) {
+      if (sandboxDb) {
+        sandboxDb.close();
+        sandboxDb = null;
+      }
+      inSandbox = false;
+      fkBadgeEl.textContent = `SQLite FK=${fkPragma} (${tableCount} tables)`;
+      throw err;
+    }
+  };
+
+  const exitSandbox = () => {
+    if (sandboxDb) {
+      sandboxDb.close();
+      sandboxDb = null;
+    }
+    inSandbox = false;
+    fkBadgeEl.textContent = `SQLite FK=${fkPragma} (${tableCount} tables)`;
+    return {
+      crudService: realCrud,
+      graphService: realGraph,
+      balanceService: realBalance,
+    };
+  };
+
+  const resetBrowserDb = async () => {
+    const loadedFromDisk = await realDb.resetToSeedDb();
+    if (channel) {
+      channel.postMessage({ type: 'DB_UPDATED', source: 'devtools' });
+    }
+    return loadedFromDisk;
+  };
+
+  const panel = new DevToolsPanel({
+    container: stageEl,
+    crudService: realCrud,
+    logService,
+    graphService: realGraph,
+    narrativeManager,
+    balanceService: realBalance,
+    channel,
+    onEnterSandbox: enterSandbox,
+    onExitSandbox: exitSandbox,
+    onResetBrowserDb: resetBrowserDb,
+    eventBus,
+  });
+  panel.mount();
+
+  const persistAndNotify = async () => {
+    if (isApplyingRemote || inSandbox) return;
+    try {
+      await realDb.save();
       if (channel) {
         channel.postMessage({ type: 'DB_UPDATED', source: 'devtools' });
         channel.postMessage({
@@ -74,12 +149,12 @@ async function bootstrapDevToolsWindow() {
   eventBus.on('crud:updated', persistAndNotify);
   eventBus.on('crud:deleted', persistAndNotify);
   eventBus.on('crud:cleared', persistAndNotify);
-  eventBus.on('crud:seeded', persistAndNotify);
 
   const reloadFromGameTab = async () => {
+    if (inSandbox) return;
     isApplyingRemote = true;
     try {
-      await db.reloadFromStorage();
+      await realDb.reloadFromStorage();
       panel.refresh();
     } finally {
       isApplyingRemote = false;
@@ -107,7 +182,6 @@ async function bootstrapDevToolsWindow() {
       }
     };
 
-    // Request immediate state + log sync from any open Game tab
     channel.postMessage({ type: 'REQUEST_SYNC', source: 'devtools' });
   }
 
@@ -121,4 +195,10 @@ async function bootstrapDevToolsWindow() {
 
 bootstrapDevToolsWindow().catch((err) => {
   console.error('DevTools window bootstrap failed:', err);
+  const fkBadgeEl = document.getElementById('dt-fk-badge');
+  if (fkBadgeEl) fkBadgeEl.textContent = 'SQLite: ERROR';
+  const stageEl = document.getElementById('stage');
+  if (stageEl) {
+    stageEl.innerHTML = `<div class="menu-card"><h2>Dev Tools Initialization Error</h2><p class="devtools-status devtools-status-error">${String(err?.message || err)}</p></div>`;
+  }
 });

@@ -1,7 +1,7 @@
 {
   "name": "es6-mytholohiya-rpg",
   "version": "2.0.0",
-  "description": "Philippine Mythology survival RPG (V2 architecture)",
+  "description": "Philippine Mythology survival RPG",
   "type": "module",
   "private": true,
   "scripts": {
@@ -9,6 +9,7 @@
     "verify:sqlite": "node scripts/verify_sqljs.mjs"
   },
   "dependencies": {
-    "sql.js": "^1.17.0"
+    "sql.js": "^1.17.0",
+    "three": "^0.187.0"
   }
 }

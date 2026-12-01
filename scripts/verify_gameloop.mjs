@@ -66,10 +66,10 @@ async function main() {
     throw new Error('Expected child runtime tables to be initialized on startRun().');
   }
 
-  // 3. Step 3 turns to trigger clock & weather advancement
-  await gameLoop.tickStep({ timeCost: 1, weatherCost: 1 });
-  await gameLoop.tickStep({ timeCost: 1, weatherCost: 1 });
-  const step3 = await gameLoop.tickStep({ timeCost: 1, weatherCost: 1 });
+  // 3. Step 3 turns to trigger clock & weather advancement (weather_threshold defaults to 40)
+  await gameLoop.tickStep({ timeCost: 1, weatherCost: 15 });
+  await gameLoop.tickStep({ timeCost: 1, weatherCost: 15 });
+  const step3 = await gameLoop.tickStep({ timeCost: 1, weatherCost: 15 });
 
   if (step3.encounterCount !== 3) {
     throw new Error(`Expected encounterCount=3, got ${step3.encounterCount}`);

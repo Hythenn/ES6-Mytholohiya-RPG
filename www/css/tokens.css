@@ -1,0 +1,42 @@
+/* Mytholohiya HD-2D Noir-Folklore Design Tokens (Player-Facing Palette) */
+:root {
+  /* Deep Shadow & Surfaces */
+  --bg-void: #0e0f12;
+  --bg-base: #15171c;
+  --bg-surface: #1e2128;
+  --bg-elevated: #282d36;
+
+  /* Atmospheric Slate & Mist */
+  --slate-mid: #4a5564;
+  --slate-mist: #737f8e;
+  --slate-haze: #9aa3ad;
+
+  /* Weathered Earth & Wood */
+  --earth-dark: #3d241d;
+  --earth-brick: #6b3428;
+  --earth-terracotta: #9c4c34;
+  --earth-ochre: #b8744f;
+
+  /* Practical Lantern Light */
+  --light-amber: #d99b43;
+  --light-glow: #f2c97d;
+  --light-core: #fff0c4;
+
+  /* Overgrown Foliage */
+  --foliage-dark: #242d20;
+  --foliage-mid: #3d4a2d;
+
+  /* Parchment & Aged Ink Typography */
+  --text-primary: #e9e4d9;
+  --text-secondary: #b8b0a0;
+  --text-muted: #7c766b;
+
+  /* Folklore Semantic Accents */
+  --accent-danger: #9e2f2b;
+  --accent-ward: #8ca8a6;
+
+  /* Diegetic Borders & Shadows */
+  --border-subtle: rgba(233, 228, 217, 0.12);
+  --border-brass: rgba(184, 116, 79, 0.32);
+  --shadow-recessed: inset 0 0 32px rgba(14, 15, 18, 0.88);
+}

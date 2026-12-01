@@ -25,7 +25,8 @@ export {
 };
 
 export const DEFAULT_WASM_DIR = './vendor/sql.js/';
-export const DEFAULT_STORAGE_KEY = 'mytholohiya_v2_sqlite_db';
+export const DEFAULT_SEED_DB_URL = './db/mytholohiya.sqlite';
+export const DEFAULT_STORAGE_KEY = 'mytholohiya_sqlite_db';
 
 const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
@@ -177,6 +178,7 @@ export class DatabaseConnection {
     this._options = options;
     this._storageAdapter = options.storageAdapter || new MemoryStorageAdapter();
     this._storageKey = options.storageKey || DEFAULT_STORAGE_KEY;
+    this._seedDbUrl = options.seedDbUrl !== undefined ? options.seedDbUrl : DEFAULT_SEED_DB_URL;
     this._SQL = null;
     this._db = null;
     this._initialized = false;
@@ -210,18 +212,110 @@ export class DatabaseConnection {
 
     this._SQL = await initSqlJs(sqlConfig);
 
-    const initialBytes = existingData || (await this._storageAdapter.load(this._storageKey));
-    this._db = initialBytes ? new this._SQL.Database(initialBytes) : new this._SQL.Database();
+    const openFresh = () => {
+      if (this._db) {
+        this._db.close();
+      }
+      this._db = new this._SQL.Database();
+      this._db.run('PRAGMA foreign_keys = ON;');
+      if (this.getForeignKeysPragma() !== 1) {
+        throw new Error('Failed to enable SQLite foreign key enforcement (PRAGMA foreign_keys != 1).');
+      }
+      this.createSchema();
+    };
 
-    // Enforce foreign key constraints before creating or mutating any tables
-    this._db.run('PRAGMA foreign_keys = ON;');
-    if (this.getForeignKeysPragma() !== 1) {
-      throw new Error('Failed to enable SQLite foreign key enforcement (PRAGMA foreign_keys != 1).');
+    let initialBytes = existingData;
+    if (!initialBytes) {
+      try {
+        initialBytes = await this._storageAdapter.load(this._storageKey);
+      } catch {
+        initialBytes = null;
+      }
+    }
+    if (!initialBytes) {
+      initialBytes = await this._fetchSeedDbBytes();
     }
 
-    this.createSchema();
+    if (initialBytes) {
+      try {
+        this._db = new this._SQL.Database(initialBytes);
+        this._db.run('PRAGMA foreign_keys = ON;');
+        if (this.getForeignKeysPragma() !== 1) {
+          throw new Error('Failed to enable SQLite foreign key enforcement (PRAGMA foreign_keys != 1).');
+        }
+        this.createSchema();
+      } catch (err) {
+        // Preserve a backup of the persisted snapshot before falling back so user work is never silently lost
+        console.error('[DatabaseConnection] Failed to hydrate or migrate persisted DB snapshot:', err);
+        if (!existingData && initialBytes) {
+          try {
+            await this._storageAdapter.save(`${this._storageKey}_backup`, initialBytes);
+          } catch {
+            // Ignore backup write errors (e.g. quota)
+          }
+          await this._storageAdapter.clear(this._storageKey);
+        }
+        const seedBytes = await this._fetchSeedDbBytes();
+        if (seedBytes) {
+          try {
+            this._db = new this._SQL.Database(seedBytes);
+            this._db.run('PRAGMA foreign_keys = ON;');
+            this.createSchema();
+          } catch {
+            openFresh();
+          }
+        } else {
+          openFresh();
+        }
+      }
+    } else {
+      openFresh();
+    }
+
     this._initialized = true;
     return this;
+  }
+
+  /**
+   * Fetch the authoritative SQLite binary from disk when running in a browser/fetch context.
+   * @returns {Promise<Uint8Array|null>}
+   */
+  async _fetchSeedDbBytes() {
+    if (!this._seedDbUrl || typeof fetch !== 'function' || typeof process !== 'undefined') {
+      return null;
+    }
+    try {
+      const res = await fetch(this._seedDbUrl, { cache: 'no-cache' });
+      if (!res.ok) return null;
+      const buf = await res.arrayBuffer();
+      return buf.byteLength > 0 ? new Uint8Array(buf) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Clear any browser-persisted snapshot and reload directly from the disk .sqlite file.
+   * @returns {Promise<boolean>} True if loaded from disk .sqlite file, false if opened fresh empty
+   */
+  async resetToSeedDb() {
+    await this._storageAdapter.clear(this._storageKey);
+    const seedBytes = await this._fetchSeedDbBytes();
+    if (this._db) {
+      this._db.close();
+    }
+    if (seedBytes) {
+      this._db = new this._SQL.Database(seedBytes);
+    } else {
+      this._db = new this._SQL.Database();
+    }
+    this._db.run('PRAGMA foreign_keys = ON;');
+    if (this.getForeignKeysPragma() !== 1) {
+      throw new Error('Failed to enable SQLite foreign key enforcement after reset.');
+    }
+    this.createSchema();
+    this._initialized = true;
+    return Boolean(seedBytes);
   }
 
   /**
@@ -233,6 +327,92 @@ export class DatabaseConnection {
     try {
       for (const ddl of SCHEMA_DDL) {
         this._db.run(ddl);
+      }
+      // Seamless forward-compatible table upgrade for earlier browser snapshots of world_environment_layers
+      const masterRow = this.queryOne(
+        `SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'world_environment_layers';`
+      );
+      if (
+        masterRow &&
+        masterRow.sql &&
+        (!masterRow.sql.includes('parent_layer_id') ||
+          !masterRow.sql.includes('FG_NEAR') ||
+          !masterRow.sql.includes('flip_x'))
+      ) {
+        const oldCols = new Set(
+          this.query(`PRAGMA table_info(world_environment_layers);`).map((c) => c.name)
+        );
+        const selParent = oldCols.has('parent_layer_id') ? 'parent_layer_id' : 'NULL';
+        const selFrame = oldCols.has('frame_count') ? 'frame_count' : '1';
+        const selFps = oldCols.has('anim_fps') ? 'anim_fps' : '6.0';
+        const selGlow = oldCols.has('glow_enabled') ? 'glow_enabled' : '1';
+        const selFlipX = oldCols.has('flip_x') ? 'flip_x' : '0';
+        this._db.run(`DROP INDEX IF EXISTS idx_world_env_layers_env_sort;`);
+        this._db.run(`ALTER TABLE world_environment_layers RENAME TO _old_world_env_layers;`);
+        const createLayerDdl = SCHEMA_DDL.find((d) =>
+          d.includes('CREATE TABLE IF NOT EXISTS world_environment_layers')
+        );
+        const createLayerIdx = SCHEMA_DDL.find((d) =>
+          d.includes('idx_world_env_layers_env_sort')
+        );
+        if (createLayerDdl) this._db.run(createLayerDdl);
+        this._db.run(`
+          INSERT INTO world_environment_layers (
+            layer_id, environment_key, parent_layer_id, display_name, depth_plane,
+            z_depth, x_offset, y_offset, scale, sort_order, sprite_path,
+            emissive_path, glow_enabled, frame_count, anim_fps, light_color,
+            light_intensity, sway_factor, casts_reflection, flip_x, allowed_times_of_day,
+            allowed_weathers, required_world_tags, forbidden_world_tags, is_enabled,
+            schema_status, dev_notes
+          )
+          SELECT
+            layer_id, environment_key, ${selParent}, display_name,
+            CASE depth_plane
+              WHEN 'FOREGROUND' THEN CASE
+                WHEN z_depth <= 0.07 THEN 'FG_NEAR'
+                WHEN z_depth <= 0.14 THEN 'FG_MID'
+                ELSE 'FG_FAR'
+              END
+              WHEN 'MIDGROUND' THEN CASE
+                WHEN z_depth <= 0.38 THEN 'STAGE'
+                ELSE 'STRUCTURES'
+              END
+              WHEN 'MID_BACKGROUND' THEN 'NEAR_BG'
+              ELSE depth_plane
+            END,
+            CASE
+              WHEN ${selParent} IS NOT NULL THEN MAX(-1.0, MIN(1.0, z_depth))
+              WHEN depth_plane = 'FOREGROUND' AND z_depth <= 0.07 THEN MAX(0.0, MIN(0.07, z_depth))
+              WHEN depth_plane = 'FOREGROUND' AND z_depth <= 0.14 THEN MAX(0.08, MIN(0.14, z_depth))
+              WHEN depth_plane = 'FOREGROUND' THEN MAX(0.15, MIN(0.22, z_depth))
+              WHEN depth_plane = 'MIDGROUND' AND z_depth <= 0.38 THEN MAX(0.25, MIN(0.38, z_depth))
+              WHEN depth_plane = 'MIDGROUND' THEN MAX(0.4, MIN(0.54, z_depth))
+              WHEN depth_plane = 'MID_BACKGROUND' THEN MAX(0.58, MIN(0.72, z_depth))
+              WHEN depth_plane = 'HORIZON' THEN MAX(0.9, MIN(1.0, z_depth))
+              WHEN depth_plane = 'FG_NEAR' THEN MAX(0.0, MIN(0.07, z_depth))
+              WHEN depth_plane = 'FG_MID' THEN MAX(0.08, MIN(0.14, z_depth))
+              WHEN depth_plane = 'FG_FAR' THEN MAX(0.15, MIN(0.22, z_depth))
+              WHEN depth_plane = 'STAGE' THEN MAX(0.25, MIN(0.38, z_depth))
+              WHEN depth_plane = 'STRUCTURES' THEN MAX(0.4, MIN(0.54, z_depth))
+              WHEN depth_plane = 'NEAR_BG' THEN MAX(0.58, MIN(0.72, z_depth))
+              WHEN depth_plane = 'FAR_BG' THEN MAX(0.75, MIN(0.88, z_depth))
+              ELSE MAX(0.9, MIN(1.0, z_depth))
+            END,
+            x_offset, y_offset, scale, sort_order,
+            REPLACE(sprite_path, '_glow.png', '.png'),
+            CASE
+              WHEN emissive_path IS NOT NULL AND emissive_path LIKE '%_glow.png'
+              THEN REPLACE(REPLACE(emissive_path, './assets/sprites/', './assets/sprites/glow_'), '_glow.png', '.png')
+              ELSE emissive_path
+            END,
+            ${selGlow}, ${selFrame}, ${selFps}, light_color,
+            light_intensity, sway_factor, casts_reflection, ${selFlipX}, allowed_times_of_day,
+            allowed_weathers, required_world_tags, forbidden_world_tags, is_enabled,
+            schema_status, dev_notes
+          FROM _old_world_env_layers;
+        `);
+        this._db.run(`DROP TABLE _old_world_env_layers;`);
+        if (createLayerIdx) this._db.run(createLayerIdx);
       }
       this._db.run('COMMIT;');
     } catch (err) {

@@ -34,6 +34,7 @@ export const DOMAIN_ID_PATTERNS = Object.freeze({
   SHRINE_BOON: /^(?:BOON_\d{2,}|(?!00000000$)\d{8})$/,
   SURVIVAL_CONDITION: /^(?:COND_\d{2,}|(?!00000000$)\d{8})$/,
   WORLD_ENVIRONMENT: /^(?:ENV_\d{2,}|(?!00000000$)\d{8})$/,
+  WORLD_ENVIRONMENT_LAYER: /^(?:ENV_\d{2,}_L\d{2,}(?:_[A-Z0-9_]+)?|(?!00000000$)\d{8})$/,
   WORLD_TIME_CYCLE: /^[A-Z][A-Z0-9_]*$/,
   WORLD_WEATHER: /^[A-Z][A-Z0-9_]*$/,
   WORLD_TAG: /^TAG_[A-Z0-9_]+$/,

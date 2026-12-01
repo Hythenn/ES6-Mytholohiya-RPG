@@ -1,0 +1,128 @@
+# Shared Catalog Descriptions (.txt)
+# Talents: TXT_TLT_001 through TXT_TLT_042
+
+[TXT_TLT_001]
+Skilled at mimicry and dramatics: +1 Charisma, advantage on Deception and Performance checks when impersonating someone, and ability to mimic voices or creature sounds heard for at least 1 minute.
+
+[TXT_TLT_002]
+Always on the lookout for danger: +5 bonus to initiative, cannot be surprised while conscious, and unseen attackers do not gain advantage against you.
+
+[TXT_TLT_003]
+Extensive physical training: +1 Strength or Dexterity, standing from prone costs only 5 ft, climbing costs no extra movement, and running jumps need only a 5 ft start.
+
+[TXT_TLT_004]
+After taking the Dash action, make a bonus melee attack or shove. Moving at least 10 ft in a straight line first adds +5 damage on a hit or pushes the target up to 10 ft.
+
+[TXT_TLT_005]
+Ignore the loading property on proficient crossbows, suffer no disadvantage on ranged attacks within 5 ft of a foe, and fire a hand crossbow as a bonus action after attacking with a one-handed weapon.
+
+[TXT_TLT_006]
+Prerequisite: Dexterity 13+. While wielding a proficient finesse weapon, use your reaction when hit by a melee attack to add your proficiency bonus to AC against that attack.
+
+[TXT_TLT_007]
+Gain +1 AC while wielding a separate melee weapon in each hand, use two-weapon fighting with non-light one-handed melee weapons, and draw or stow two weapons at once.
+
+[TXT_TLT_008]
+Advantage on Perception and Investigation to spot secret doors, advantage on saves against traps, resistance to trap damage, and no fast-pace penalty to passive Perception.
+
+[TXT_TLT_009]
+Hardy and resilient: +1 Constitution, and rolling a Hit Die to heal restores at least twice your Constitution modifier (minimum 2).
+
+[TXT_TLT_010]
+Prerequisite: Spellcasting. Choose one damage type (acid, cold, fire, lightning, or thunder). Your spells ignore resistance to that type and treat any 1 rolled on damage dice as a 2.
+
+[TXT_TLT_011]
+Prerequisite: Strength 13+. Advantage on attack rolls against a creature you are grappling, and you can use an action to try to pin a grappled creature (restraining both).
+
+[TXT_TLT_012]
+On a melee critical hit or reducing a foe to 0 HP, make one bonus melee attack. With a proficient heavy weapon, you may take -5 to hit for +10 damage.
+
+[TXT_TLT_013]
+Stabilizing a dying creature with a healer's kit restores 1 HP, and you can spend a kit use as an action to restore 1d6 + 4 + target's max Hit Dice HP once per rest.
+
+[TXT_TLT_014]
+Prerequisite: Medium armor proficiency. Gain +1 Strength and proficiency with heavy armor.
+
+[TXT_TLT_015]
+Prerequisite: Heavy armor proficiency. Gain +1 Strength, and while wearing heavy armor reduce nonmagical bludgeoning, piercing, and slashing damage taken by 3.
+
+[TXT_TLT_016]
+Prerequisite: Charisma 13+. Spend 10 minutes rallying up to six allies within 30 ft, granting temporary HP equal to your level + Charisma modifier once per rest.
+
+[TXT_TLT_017]
+Uncanny mental precision: +1 Intelligence, always know north, always know hours until sunrise or sunset, and accurately recall anything seen or heard in the past month.
+
+[TXT_TLT_018]
+Gain +1 Strength or Dexterity and proficiency with light armor.
+
+[TXT_TLT_019]
+Gain +1 Intelligence, learn three languages, and create written ciphers that require an Intelligence check (DC = your Intelligence + proficiency bonus) or magic to crack.
+
+[TXT_TLT_020]
+Gain 3 luck points per long rest. Spend 1 point to roll an extra d20 on an attack, ability check, or save (choosing which roll to use), or to contest an enemy attack roll against you.
+
+[TXT_TLT_021]
+Use your reaction to strike a creature within 5 ft that casts a spell, impose disadvantage on concentration saves when you damage a caster, and gain advantage on saves against spells cast within 5 ft.
+
+[TXT_TLT_022]
+Learn two cantrips and one 1st-level spell from a chosen spellcasting tradition; cast the 1st-level spell once per long rest.
+
+[TXT_TLT_023]
+Learn two combat maneuvers and gain one d6 superiority die (recovered on a short or long rest) to fuel them.
+
+[TXT_TLT_024]
+Prerequisite: Medium armor proficiency. Medium armor imposes no Stealth disadvantage, and you may add up to +3 Dexterity modifier to AC in medium armor with Dexterity 16+.
+
+[TXT_TLT_025]
+Speed increases by 10 ft, Dashing ignores difficult terrain, and making a melee attack against a creature prevents it from making opportunity attacks against you that turn.
+
+[TXT_TLT_026]
+Prerequisite: Light armor proficiency. Gain +1 Strength or Dexterity and proficiency with medium armor and shields.
+
+[TXT_TLT_027]
+While mounted: advantage on melee attacks against unmounted foes smaller than your mount, redirect attacks targeting your mount to yourself, and your mount takes no damage on successful Dexterity saves (half on fail).
+
+[TXT_TLT_028]
+Gain +1 Intelligence or Wisdom, read lips for languages you know, and gain +5 to passive Perception and passive Investigation.
+
+[TXT_TLT_029]
+When attacking with a polearm or spear, make a bonus 1d4 bludgeoning strike with the opposite end, and foes provoke opportunity attacks when entering your reach.
+
+[TXT_TLT_030]
+Choose one ability score: increase it by 1 and gain proficiency in saving throws using that ability.
+
+[TXT_TLT_031]
+Prerequisite: Intelligence or Wisdom 13+. Acquire a ritual book with two 1st-level ritual spells and the ability to transcribe additional ritual scrolls.
+
+[TXT_TLT_032]
+Once per turn when rolling melee weapon damage, reroll the weapon's damage dice and use either total.
+
+[TXT_TLT_033]
+Opportunity attack hits reduce target speed to 0, foes provoke opportunity attacks even when Disengaging, and you may use your reaction to strike an enemy attacking an adjacent ally.
+
+[TXT_TLT_034]
+No disadvantage at long range, ranged weapon attacks ignore half and three-quarters cover, and you may take -5 to hit for +10 damage with a proficient ranged weapon.
+
+[TXT_TLT_035]
+While wielding a shield: shove as a bonus action after attacking, add shield AC bonus to single-target Dexterity saves, and use your reaction to take no damage on a successful half-damage Dexterity save.
+
+[TXT_TLT_036]
+Gain proficiency in any combination of three skills or tools.
+
+[TXT_TLT_037]
+Prerequisite: Dexterity 13+. Hide when lightly obscured, missed ranged attacks while hidden do not reveal you, and dim light imposes no disadvantage on sight-based Perception checks.
+
+[TXT_TLT_038]
+Prerequisite: Spellcasting. Double the range of attack-roll spells, ignore half and three-quarters cover with ranged spell attacks, and learn one attack-roll cantrip.
+
+[TXT_TLT_039]
+Gain +1 Strength or Constitution, proficiency with improvised weapons and unarmed strikes (1d4 damage), and a bonus action grapple attempt after hitting with either.
+
+[TXT_TLT_040]
+Maximum HP increases by twice your level immediately, plus 2 additional max HP every time you gain a level.
+
+[TXT_TLT_041]
+Prerequisite: Spellcasting. Advantage on Constitution saves for concentration, perform somatic components with hands full, and cast a single-target spell as a reaction for opportunity attacks.
+
+[TXT_TLT_042]
+Gain +1 Strength or Dexterity and proficiency with four chosen simple or martial weapons.

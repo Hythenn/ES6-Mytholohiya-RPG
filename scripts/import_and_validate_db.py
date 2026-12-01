@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Database Import and Integrity Validation Engine
-Philippine Mythology RPG Engine (V2 Architecture)
+Philippine Mythology RPG Engine
 
 Loads .xlsx table export files into the project database/storage layer
 (Microsoft Access Mytholohiya.accdb when present, or SQLite db/mytholohiya.sqlite),
@@ -57,6 +57,7 @@ DOMAIN_PATTERNS = {
     "SHRINE_BOON": re.compile(r"^(?:BOON_\d{2,}|(?!00000000$)\d{8})$"),
     "SURVIVAL_CONDITION": re.compile(r"^(?:COND_\d{2,}|(?!00000000$)\d{8})$"),
     "WORLD_ENVIRONMENT": re.compile(r"^(?:ENV_\d{2,}|(?!00000000$)\d{8})$"),
+    "WORLD_ENVIRONMENT_LAYER": re.compile(r"^(?:ENV_\d{2,}_L\d{2,}(?:_[A-Z0-9_]+)?|(?!00000000$)\d{8})$"),
     "WORLD_TIME_CYCLE": re.compile(r"^[A-Z][A-Z0-9_]*$"),
     "WORLD_WEATHER": re.compile(r"^[A-Z][A-Z0-9_]*$"),
     "WORLD_TAG": re.compile(r"^TAG_[A-Z0-9_]+$"),
@@ -196,7 +197,7 @@ def is_id_column(col_def: Dict[str, Any], pk_cols: List[str]) -> bool:
 
 def normalize_id_value(val: Any, id_domain: Optional[str] = None) -> Tuple[Optional[str], Optional[str]]:
     """
-    Normalize an identifier according to ID_NAMING_SCHEME.md:
+    Normalize an identifier according to database_id_naming_scheme.md:
     - Pure numeric IDs -> 8 characters zero-padded (00000001..99999999).
     - Alphanumeric code IDs -> UPPER_SNAKE_CASE ([A-Z0-9_]+).
     Returns (normalized_val, error_message).
@@ -328,6 +329,37 @@ def normalize_cell_value(val: Any, col_def: Dict[str, Any], pk_cols: List[str], 
     return val, None
 
 
+# Legacy .xlsx column header aliases per table (maps old column names -> canonical paired PK/FK names)
+LEGACY_COLUMN_ALIASES: Dict[str, Dict[str, str]] = {
+    "world_time_cycles": {"next_time_key": "next_time_of_day_key"},
+    "world_environments": {"default_weather": "weather_key"},
+    "factions": {"group_id": "faction_id"},
+    "story_arcs": {"default_environment": "environment_key"},
+    "creatures": {"primary_group_id": "faction_id"},
+    "encounters": {"root_state_id": "state_id", "primary_group_id": "faction_id"},
+    "encounter_states": {"environment_override": "environment_key", "weather_override": "weather_key"},
+    "faction_rivalries": {
+        "faction_a_id": "side_a_faction_id",
+        "faction_b_id": "side_b_faction_id",
+        "rivalry_event_encounter_id": "encounter_id",
+    },
+    "character_runs": {
+        "current_time_of_day": "time_of_day_key",
+        "current_weather": "weather_key",
+        "current_environment_key": "environment_key",
+        "active_encounter_id": "encounter_id",
+        "active_state_id": "state_id",
+    },
+    "codex_creatures": {"first_seen_run_id": "run_id"},
+    "run_faction_reputations": {
+        "group_id": "faction_id",
+        "last_changed_encounter_id": "encounter_id",
+        "rivalry_stance": "stance_code",
+    },
+    "run_world_tags": {"source_encounter_id": "encounter_id"},
+}
+
+
 def validate_cross_column_invariants(table_name: str, row: Dict[str, Any]) -> List[str]:
     """Validate table-level cross-column constraints before DB insert."""
     errs: List[str] = []
@@ -337,10 +369,12 @@ def validate_cross_column_invariants(table_name: str, row: Dict[str, Any]) -> Li
             errs.append("min_encounter_count cannot exceed max_encounter_count")
 
     if table_name == "encounters":
-        if row.get("schema_status") == "PUBLISHED" and not row.get("root_state_id"):
-            errs.append("Published encounters require a non-null root_state_id")
+        if row.get("schema_status") == "PUBLISHED" and not row.get("state_id"):
+            errs.append("Published encounters require a non-null state_id")
 
     if table_name == "encounter_states":
+        if row.get("state_type") == "EXIT" and not row.get("exit_resolution_status"):
+            errs.append("EXIT states require a non-null exit_resolution_status")
         if row.get("pressure_seconds") is not None and not row.get("on_timeout_state_id"):
             errs.append("on_timeout_state_id is required when pressure_seconds is set")
         sid, eid = row.get("state_id"), row.get("encounter_id")
@@ -353,15 +387,15 @@ def validate_cross_column_invariants(table_name: str, row: Dict[str, Any]) -> Li
             errs.append(f"Scoped transition_id '{tid}' must start with '{src}_T'")
 
     if table_name == "faction_rivalries":
-        if row.get("faction_a_id") and row.get("faction_a_id") == row.get("faction_b_id"):
-            errs.append("faction_a_id and faction_b_id cannot be identical")
+        if row.get("side_a_faction_id") and row.get("side_a_faction_id") == row.get("side_b_faction_id"):
+            errs.append("side_a_faction_id and side_b_faction_id cannot be identical")
 
     if table_name == "character_runs":
         hp_c, hp_m = row.get("hp_current"), row.get("hp_max")
         if hp_c is not None and hp_m is not None and hp_c > hp_m:
             errs.append(f"hp_current ({hp_c}) cannot exceed hp_max ({hp_m})")
-        if (row.get("active_encounter_id") is None) != (row.get("active_state_id") is None):
-            errs.append("active_encounter_id and active_state_id must either both be set or both be null")
+        if (row.get("encounter_id") is None) != (row.get("state_id") is None):
+            errs.append("encounter_id and state_id must either both be set or both be null")
 
     if table_name == "codex_creatures":
         te, tr = row.get("times_encountered"), row.get("times_resolved")
@@ -568,6 +602,9 @@ def run_import_and_validation(
         t_res["rows_in_file"] = len(raw_rows)
         accepted_for_table: List[Dict[str, Any]] = []
 
+        col_aliases = LEGACY_COLUMN_ALIASES.get(table_name, {})
+        reverse_col_aliases = {canon: leg for leg, canon in col_aliases.items()}
+
         for row in raw_rows:
             r_num = row.get("_row_number", "?")
             normalized_row: Dict[str, Any] = {"_row_number": r_num}
@@ -575,6 +612,8 @@ def run_import_and_validation(
 
             for cname, cdef in cols_def.items():
                 raw_val = row.get(cname)
+                if raw_val is None and cname in reverse_col_aliases:
+                    raw_val = row.get(reverse_col_aliases[cname])
                 norm_val, norm_err = normalize_cell_value(raw_val, cdef, pks, backend=resolved_backend)
 
                 if norm_err:

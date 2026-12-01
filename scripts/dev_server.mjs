@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const WWW_ROOT = path.resolve(__dirname, '..', 'www');
+const DB_FILE = path.resolve(__dirname, '..', 'db', 'mytholohiya.sqlite');
 const PORT = Number(process.env.PORT || 8080);
 
 const MIME_TYPES = {
@@ -20,6 +21,7 @@ const MIME_TYPES = {
   '.mjs': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.wasm': 'application/wasm',
+  '.sqlite': 'application/octet-stream',
   '.txt': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
@@ -29,6 +31,94 @@ const MIME_TYPES = {
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
+  if (urlPath === '/api/sprites') {
+    const spritesDir = path.join(WWW_ROOT, 'assets', 'sprites');
+    fs.readdir(spritesDir, (err, files) => {
+      if (err || !Array.isArray(files)) {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ sprites: [] }));
+        return;
+      }
+      const pngs = files.filter((f) => /\.(png|svg|webp)$/i.test(f)).sort();
+      const fileSet = new Set(pngs);
+      const sprites = pngs
+        .filter((f) => !f.toLowerCase().startsWith('glow_'))
+        .map((f) => {
+          const glowName = `glow_${f}`;
+          const hasGlow = fileSet.has(glowName);
+          return {
+            filename: f,
+            label: f.replace(/\.[a-z0-9]+$/i, ''),
+            spritePath: `./assets/sprites/${f}`,
+            hasGlow,
+            glowPath: hasGlow ? `./assets/sprites/${glowName}` : null,
+          };
+        });
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-cache',
+      });
+      res.end(JSON.stringify({ sprites }));
+    });
+    return;
+  }
+  if (urlPath === '/api/sprite-defaults') {
+    const defaultsPath = path.join(WWW_ROOT, 'assets', 'sprites', 'sprite_defaults.json');
+    if (req.method === 'GET') {
+      fs.readFile(defaultsPath, 'utf8', (err, data) => {
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-cache',
+        });
+        res.end(err ? '{}' : data);
+      });
+      return;
+    }
+    if (req.method === 'POST') {
+      let body = '';
+      req.on('data', (chunk) => {
+        body += chunk;
+        if (body.length > 1024 * 256) req.destroy();
+      });
+      req.on('end', () => {
+        try {
+          const parsed = JSON.parse(body || '{}');
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            throw new Error('Expected JSON object');
+          }
+          fs.writeFile(defaultsPath, JSON.stringify(parsed, null, 2) + '\n', 'utf8', (wErr) => {
+            if (wErr) {
+              res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+              res.end(JSON.stringify({ error: wErr.message }));
+              return;
+            }
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: true, defaults: parsed }));
+          });
+        } catch (parseErr) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: parseErr.message }));
+        }
+      });
+      return;
+    }
+  }
+  if (urlPath === '/db/mytholohiya.sqlite') {
+    fs.stat(DB_FILE, (err, stats) => {
+      if (err || !stats.isFile()) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Database file not found');
+        return;
+      }
+      res.writeHead(200, {
+        'Content-Type': 'application/octet-stream',
+        'Cache-Control': 'no-cache',
+      });
+      fs.createReadStream(DB_FILE).pipe(res);
+    });
+    return;
+  }
+
   const relPath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
   const fullPath = path.resolve(WWW_ROOT, relPath);
 
@@ -55,5 +145,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Mytholohiya V2 dev server listening at http://localhost:${PORT}`);
+  console.log(`Mytholohiya dev server listening at http://localhost:${PORT}`);
 });

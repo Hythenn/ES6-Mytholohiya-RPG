@@ -1,0 +1,57 @@
+====================================================================
+MYTHOLOHIYA - DYNAMIC NARRATIVE .TXT AUTHORING GUIDE
+====================================================================
+
+1. FILE LOCATIONS
+   - Encounter files : www/data/narratives/encounters/<ENCOUNTER_ID>.txt
+                       (e.g., ENC_001.txt)
+   - Shared weather  : www/data/narratives/atmosphere.txt
+   - Shared catalog  : www/data/narratives/catalog.txt
+
+2. BLOCK STRUCTURE
+   Start each text group with [TEXT_GROUP_ID] (UPPER_SNAKE_CASE).
+   Add multiple variants under the same ID using --- (or repeat [ID]).
+   Lines starting with # are comments.
+
+   Example:
+   [TXT_ENC_001_S01]
+   @when weather=FOGGY
+   @when tag:TAG_WARDED
+   @priority 10
+   @weight 2
+   The fog curls around {{character_name}}. {A branch snaps|Something shifts} nearby.
+   {{?40%:The ground is still damp from the earlier {{previous_weather}}.}}
+   ---
+   @weight 1
+   Default fallback text when no @when variant matches.
+
+3. DIRECTIVES (optional, placed at top of a variant)
+   @when <condition>   All @when lines on a variant must pass:
+                       - weather=FOGGY
+                       - previous_weather!=SUNSHINE
+                       - weather in [DRIZZLE, THUNDERSTORM]
+                       - time_of_day=MIDNIGHT
+                       - previous_time_of_day=EVENING
+                       - environment=ENV_01
+                       - encounter_count>=3
+                       - hp_current<10
+                       - spirit_threat>=5
+                       - tag:TAG_SOME_FLAG
+                       - !tag:TAG_FORBIDDEN
+                       - resolved:ENC_001
+                       - !resolved:ENC_002
+                       - var.local_key=true
+   @priority <number>  Higher priority tier wins over lower priority (default 0).
+   @weight <number>    Weighted random pick among variants in the winning tier (default 1).
+   @chance <number>%   Percent chance this variant is eligible (default 100%).
+
+4. INLINE DYNAMIC SYNTAX
+   {{variable}}                 Insert runtime variable (character_name, weather,
+                                previous_weather, time_of_day, previous_time_of_day,
+                                environment, hp_current, hp_max, spirit_threat,
+                                encounter_count, vars.<key>).
+   {option A|option B|option C} Pick one phrase at random.
+   {{?35%:optional text}}       35% chance to include this text (can nest {{vars}} and {A|B}).
+   {{@SHARED_GROUP_ID}}         Embed another text group (e.g. from atmosphere.txt).
+   {{?30%:{{@ATMOS_RAIN}}}}     30% chance to embed a shared atmospheric group.
+====================================================================
