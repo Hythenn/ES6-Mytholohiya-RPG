@@ -1222,12 +1222,12 @@ function createFoliageTuftTexture(lush = false) {
 
   const blades = lush
     ? [
-        [2, 5, 11], [4, 3, 13], [6, 1, 15], [9, 2, 14], [11, 0, 16],
-        [14, 2, 14], [16, 1, 15], [19, 3, 13], [21, 6, 10],
-      ]
+      [2, 5, 11], [4, 3, 13], [6, 1, 15], [9, 2, 14], [11, 0, 16],
+      [14, 2, 14], [16, 1, 15], [19, 3, 13], [21, 6, 10],
+    ]
     : [
-        [3, 7, 9], [6, 4, 12], [10, 2, 14], [14, 4, 12], [18, 6, 10],
-      ];
+      [3, 7, 9], [6, 4, 12], [10, 2, 14], [14, 4, 12], [18, 6, 10],
+    ];
 
   for (let i = 0; i < blades.length; i++) {
     const [bx, topY, len] = blades[i];
@@ -1558,7 +1558,7 @@ export class AtmosphereRenderer {
             }
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }
 
@@ -1615,7 +1615,7 @@ export class AtmosphereRenderer {
             this.updateGraphicsCalibration(diskCal, { persist: true });
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }
 
@@ -3239,7 +3239,7 @@ export class AtmosphereRenderer {
         loaded.needsUpdate = true;
       },
       undefined,
-      () => {}
+      () => { }
     );
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
@@ -4369,7 +4369,7 @@ export class AtmosphereRenderer {
           resolvedEmissivePath,
           frameCount,
           ownedTextures,
-          () => {}
+          () => { }
         );
         node.emissiveTex = emTex;
         const emMat = new THREE.MeshBasicMaterial({
@@ -4685,9 +4685,9 @@ export class AtmosphereRenderer {
           const estBounds = useCustomBounds
             ? { leftBound: customMinX, rightBound: customMaxX }
             : {
-                leftBound: -this._computeOffscreenEdgeX(zWorld, 0.5 * baseHeight * estAspect),
-                rightBound: this._computeOffscreenEdgeX(zWorld, 0.5 * baseHeight * estAspect),
-              };
+              leftBound: -this._computeOffscreenEdgeX(zWorld, 0.5 * baseHeight * estAspect),
+              rightBound: this._computeOffscreenEdgeX(zWorld, 0.5 * baseHeight * estAspect),
+            };
           // Stratify initial walkers across the lane according to bustle ratio so walkers never clump
           const midCount =
             count === 1 ? (nextRand() <= Math.max(0.45, initRatio) ? 1 : 0) : Math.max(1, Math.round(count * initRatio));
@@ -4859,7 +4859,7 @@ export class AtmosphereRenderer {
             resolvedEmissivePath,
             variant.frameCount,
             ownedTextures,
-            () => {}
+            () => { }
           );
           node.emissiveTex = emTex;
           const emMat = new THREE.MeshBasicMaterial({
@@ -5280,9 +5280,9 @@ export class AtmosphereRenderer {
       const swayAngle =
         node.swayFactor > 0
           ? Math.sin(this._elapsed * (1.2 + cur.wind * 2.1) + node.phase) *
-            0.035 *
-            node.swayFactor *
-            (0.25 + cur.wind)
+          0.035 *
+          node.swayFactor *
+          (0.25 + cur.wind)
           : 0;
 
       node.mesh.rotation.z = swayAngle;
@@ -5414,9 +5414,14 @@ export class AtmosphereRenderer {
         node.reflectionMesh.position.x = curX;
       }
 
-      // Wind-independent Actor animation playback
+      // Wind-independent Actor animation playback (locked proportionally to stride speed on mobile walkers)
       if (node.frameCount > 1 && node.animFps > 0 && node.spriteTex) {
-        node.animFrameAcc = (node.animFrameAcc + dt * node.animFps) % node.frameCount;
+        const strideRateMult =
+          node.isMobile && node.baseWalkSpeed > 0.05
+            ? Math.max(0.65, Math.min(1.45, node.walkSpeed / node.baseWalkSpeed))
+            : 1.0;
+        node.animFrameAcc =
+          (node.animFrameAcc + dt * node.animFps * strideRateMult) % node.frameCount;
         const frameIdx = Math.floor(node.animFrameAcc);
         const uOffset = frameIdx / node.frameCount;
         node.spriteTex.offset.x = uOffset;

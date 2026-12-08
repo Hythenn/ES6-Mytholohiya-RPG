@@ -26,6 +26,27 @@ import { ContentCrudService } from './devtools/ContentCrudService.js';
 import { TxtLogService } from './devtools/TxtLogService.js';
 
 const SYNC_CHANNEL_NAME = 'mytholohiya_sync';
+const DB_MANIFEST_STORAGE_KEY = 'mytholohiya_db_manifest_version';
+
+async function syncStaticCatalogIfManifestUpdated(db) {
+  if (typeof localStorage === 'undefined' || typeof fetch !== 'function') return false;
+  try {
+    const res = await fetch('./assets/db_manifest.json', { cache: 'no-cache' });
+    if (!res.ok) return false;
+    const manifest = await res.json();
+    const remoteVersion = Number(manifest && manifest.version);
+    if (!Number.isFinite(remoteVersion) || remoteVersion <= 0) return false;
+    const localVersion = Number(localStorage.getItem(DB_MANIFEST_STORAGE_KEY) || '0');
+    if (remoteVersion > localVersion) {
+      await db.syncStaticCatalogFromSeedDb();
+      localStorage.setItem(DB_MANIFEST_STORAGE_KEY, String(remoteVersion));
+      return true;
+    }
+  } catch {
+    // Offline or no manifest available
+  }
+  return false;
+}
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -47,6 +68,7 @@ async function bootstrap() {
 
   const db = new DatabaseConnection({ storageAdapter });
   await db.init();
+  await syncStaticCatalogIfManifestUpdated(db);
   if (typeof localStorage !== 'undefined' && localStorage.getItem('mytholohiya_title_actors_v2') !== '1') {
     const syncedActors = await db.syncActorsFromSeedDb({ replaceEnvKeys: ['ENV_01'] });
     if (syncedActors > 0) {

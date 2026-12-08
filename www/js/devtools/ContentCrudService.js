@@ -306,7 +306,7 @@ export class ContentCrudService {
       creatures: { col: 'creature_id', prefix: 'CRT_', pad: 3 },
       items: { col: 'item_id', prefix: 'ITM_', pad: 3 },
       character_backgrounds: { col: 'background_id', prefix: 'BG_', pad: 2 },
-      talents: { col: 'talent_id', prefix: 'TLT_', pad: 2 },
+      talents: { col: 'talent_id', prefix: 'TLT_', pad: 3 },
       shrine_boons: { col: 'boon_id', prefix: 'BOON_', pad: 2 },
       survival_conditions: { col: 'condition_id', prefix: 'COND_', pad: 2 },
       encounters: { col: 'encounter_id', prefix: 'ENC_', pad: 3 },
@@ -385,12 +385,18 @@ export class ContentCrudService {
     const spec = prefixSpec[tableName];
     if (!spec) return null;
 
-    const existing = new Set(
-      this._db.query(`SELECT ${spec.col} FROM ${tableName};`).map((r) => r[spec.col])
-    );
+    const existingRows = this._db.query(`SELECT ${spec.col} FROM ${tableName};`).map((r) => String(r[spec.col] || ''));
+    const existing = new Set(existingRows);
+    const usedNums = new Set();
+    for (const id of existingRows) {
+      if (id.startsWith(spec.prefix)) {
+        const num = Number(id.slice(spec.prefix.length));
+        if (Number.isInteger(num) && num > 0) usedNums.add(num);
+      }
+    }
     for (let i = 1; i < 99999; i++) {
       const cand = `${spec.prefix}${String(i).padStart(spec.pad, '0')}`;
-      if (!existing.has(cand)) return cand;
+      if (!existing.has(cand) && !usedNums.has(i)) return cand;
     }
     return `${spec.prefix}${String(99).padStart(spec.pad, '0')}`;
   }

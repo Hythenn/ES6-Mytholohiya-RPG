@@ -1,0 +1,100 @@
+{
+  "paletteBounds": {
+    "minRgb": [14, 15, 18],
+    "maxRgb": [233, 228, 217],
+    "chromaKeys": [
+      { "rgb": [255, 0, 255], "tolerance": 78, "despillRadius": 2 },
+      { "rgb": [220, 0, 220], "tolerance": 58, "despillRadius": 2 },
+      { "rgb": [0, 255, 0], "tolerance": 72, "despillRadius": 2 }
+    ]
+  },
+  "profiles": {
+    "ACTOR": {
+      "description": "Canonical unified Actor profile across all depth planes (STAGE, NEAR_BG, FAR_BG): 96px logical height, 24 flat quantized Noir-Folklore colors, lineless edges, ~7.5-heads-tall adult proportions, 0.28 world baseScale. Reference: docs/references/ref_actor_primary_style.png.",
+      "targetHeight": 96,
+      "maxColors": 24,
+      "alphaCutoff": 136,
+      "padBottom": 0,
+      "padSides": 2,
+      "baseScale": 0.28,
+      "defaultY": 0,
+      "outlineSuppression": true
+    },
+    "STAGE_ACTOR": {
+      "description": "Alias for unified ACTOR profile (96px logical height, 24 flat quantized colors, lineless edges).",
+      "targetHeight": 96,
+      "maxColors": 24,
+      "alphaCutoff": 136,
+      "padBottom": 0,
+      "padSides": 2,
+      "baseScale": 0.28,
+      "defaultY": 0,
+      "outlineSuppression": true
+    },
+    "BG_ACTOR": {
+      "description": "Alias for unified ACTOR profile (all near and far Actors share the exact same 96px / 24-color art style; 3D depth fog and perspective handle distance).",
+      "targetHeight": 96,
+      "maxColors": 24,
+      "alphaCutoff": 136,
+      "padBottom": 0,
+      "padSides": 2,
+      "baseScale": 0.28,
+      "defaultY": 0,
+      "outlineSuppression": true
+    },
+    "STRUCTURE": {
+      "description": "Orthographic 2D front-elevation building or major structure on STRUCTURES / NEAR_BG.",
+      "targetHeight": 320,
+      "maxColors": 48,
+      "alphaCutoff": 128,
+      "padBottom": 0,
+      "padSides": 2,
+      "baseScale": 1.0,
+      "defaultY": 0
+    },
+    "STAGE_PROP": {
+      "description": "Orthographic 2D market stall, lamppost, shrine, railing, or street prop on STAGE / STRUCTURES.",
+      "targetHeight": 200,
+      "maxColors": 36,
+      "alphaCutoff": 128,
+      "padBottom": 0,
+      "padSides": 2,
+      "baseScale": 0.5,
+      "defaultY": 0
+    },
+    "FG_SILHOUETTE": {
+      "description": "Bold dark framing cutout (balete branches, iron post, overhang) on FG_NEAR / FG_MID / FG_FAR.",
+      "targetHeight": 320,
+      "maxColors": 24,
+      "alphaCutoff": 128,
+      "padBottom": 0,
+      "padSides": 2,
+      "baseScale": 1.0,
+      "defaultY": 0,
+      "brightnessMult": 0.78
+    },
+    "FAR_BG_VISTA": {
+      "description": "Muted low-contrast distant skyline, church ridge, or forest canopy on FAR_BG.",
+      "targetHeight": 220,
+      "maxColors": 28,
+      "alphaCutoff": 124,
+      "padBottom": 0,
+      "padSides": 0,
+      "baseScale": 1.0,
+      "defaultY": 0,
+      "desaturate": 0.25
+    },
+    "HORIZON_VISTA": {
+      "description": "Panoramic atmospheric mountain range, viaduct, or distant ridge silhouette on HORIZON.",
+      "targetHeight": 180,
+      "maxColors": 20,
+      "alphaCutoff": 120,
+      "padBottom": 0,
+      "padSides": 0,
+      "baseScale": 1.0,
+      "defaultY": 0,
+      "desaturate": 0.35
+    }
+  }
+}
+

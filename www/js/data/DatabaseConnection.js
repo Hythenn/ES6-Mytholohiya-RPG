@@ -8,7 +8,7 @@
  * from core/SchemaValidator.js.
  */
 
-import { ALL_DB_TABLES, EXCLUDED_DB_TABLES } from '../core/Constants.js';
+import { ALL_DB_TABLES, EXCLUDED_DB_TABLES, STATIC_CATALOG_TABLES } from '../core/Constants.js';
 import {
   SCHEMA_DDL,
   SCHEMA_TABLE_DDL,
@@ -346,6 +346,121 @@ export class DatabaseConnection {
       return synced;
     } catch {
       return 0;
+    } finally {
+      if (seedDb) {
+        seedDb.close();
+      }
+    }
+  }
+
+  /**
+   * Merge all static catalog tables from the authoritative seed SQLite binary
+   * into the active database in place (using ON CONFLICT DO UPDATE with deferred FKs),
+   * keeping all runtime player save tables (player_profiles, character_runs,
+   * codex_creatures, run_*) untouched.
+   * @param {Uint8Array|null} [seedBytesOverride=null]
+   * @returns {Promise<{ syncedTables: number, syncedRows: number }>}
+   */
+  async syncStaticCatalogFromSeedDb(seedBytesOverride = null) {
+    this._assertReady();
+    const seedBytes = seedBytesOverride || (await this._fetchSeedDbBytes());
+    if (!seedBytes || !this._SQL) {
+      return { syncedTables: 0, syncedRows: 0 };
+    }
+
+    let seedDb = null;
+    let syncedTables = 0;
+    let syncedRows = 0;
+    try {
+      seedDb = new this._SQL.Database(seedBytes);
+      const leafChildTables = new Set([
+        'world_environment_layers',
+        'world_environment_actors',
+        'encounter_transitions',
+        'faction_rivalry_stances',
+      ]);
+
+      this._db.run('BEGIN TRANSACTION;');
+      this._db.run('PRAGMA defer_foreign_keys = ON;');
+      try {
+        for (const tableName of STATIC_CATALOG_TABLES) {
+          const schema = TABLE_SCHEMAS[tableName];
+          if (!schema || schema.category !== 'static') continue;
+
+          let res;
+          try {
+            res = seedDb.exec(`SELECT * FROM ${tableName};`);
+          } catch {
+            continue;
+          }
+
+          const pkCols = schema.primaryKeys;
+          const validSchemaCols = new Set(schema.columns.map((c) => c.name));
+
+          if (!res || res.length === 0) {
+            if (leafChildTables.has(tableName)) {
+              this._db.run(`DELETE FROM ${tableName};`);
+            }
+            continue;
+          }
+
+          const seedCols = res[0].columns;
+          const colIndices = [];
+          const activeCols = [];
+          for (let i = 0; i < seedCols.length; i++) {
+            if (validSchemaCols.has(seedCols[i])) {
+              activeCols.push(seedCols[i]);
+              colIndices.push(i);
+            }
+          }
+          if (activeCols.length === 0) continue;
+
+          const placeholders = activeCols.map(() => '?').join(', ');
+          const nonPkCols = activeCols.filter((c) => !pkCols.includes(c));
+          const conflictClause =
+            nonPkCols.length > 0
+              ? `DO UPDATE SET ${nonPkCols.map((c) => `${c} = excluded.${c}`).join(', ')}`
+              : 'DO NOTHING';
+          const upsertSql = `INSERT INTO ${tableName} (${activeCols.join(', ')}) VALUES (${placeholders}) ON CONFLICT (${pkCols.join(', ')}) ${conflictClause};`;
+
+          const seedPkKeys = new Set();
+          const pkIndices = pkCols.map((pk) => seedCols.indexOf(pk));
+
+          for (const rowVals of res[0].values) {
+            const params = colIndices.map((idx) => rowVals[idx]);
+            this._db.run(upsertSql, params);
+            syncedRows += 1;
+            if (leafChildTables.has(tableName) && pkIndices.every((idx) => idx >= 0)) {
+              seedPkKeys.add(JSON.stringify(pkIndices.map((idx) => rowVals[idx])));
+            }
+          }
+
+          if (leafChildTables.has(tableName)) {
+            const localRows = this.query(`SELECT ${pkCols.join(', ')} FROM ${tableName};`);
+            const whereClause = pkCols.map((pk) => `${pk} = ?`).join(' AND ');
+            for (const localRow of localRows) {
+              const keyArr = pkCols.map((pk) => localRow[pk]);
+              if (!seedPkKeys.has(JSON.stringify(keyArr))) {
+                this._db.run(`DELETE FROM ${tableName} WHERE ${whereClause};`, keyArr);
+              }
+            }
+          }
+
+          syncedTables += 1;
+        }
+        this._db.run('COMMIT;');
+      } catch (innerErr) {
+        this._db.run('ROLLBACK;');
+        throw innerErr;
+      }
+
+      if (syncedTables > 0) {
+        await this.save();
+      }
+      return { syncedTables, syncedRows };
+    } catch (err) {
+      console.warn('[DatabaseConnection] syncStaticCatalogFromSeedDb skipped:', err);
+      return { syncedTables: 0, syncedRows: 0 };
     } finally {
       if (seedDb) {
         seedDb.close();

@@ -5,11 +5,18 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "dev": "node scripts/dev_server.mjs",
+    "digest": "node scripts/inspect_digest.mjs",
+    "pack:apply": "node scripts/apply_content_pack.mjs",
+    "sprite:process": "node scripts/process_sprite.mjs",
     "validate:db": "node scripts/validate_db.mjs",
     "verify:sqlite": "node scripts/verify_sqljs.mjs"
   },
   "dependencies": {
     "sql.js": "^1.17.0",
     "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
   }
 }

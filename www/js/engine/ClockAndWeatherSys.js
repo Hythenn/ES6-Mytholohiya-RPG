@@ -318,15 +318,15 @@ export const ACTOR_ROLE_PRESETS = Object.freeze({
     spawner_mode: 'SINGLE',
     depth_plane: 'STAGE',
     defaultZ: 0.29,
-    frame_count: 6,
-    anim_fps: 7.5,
+    frame_count: 4,
+    anim_fps: 5.2,
     glow_enabled: 0,
     light_color: '#d99b43',
     light_intensity: 0.0,
     max_concurrent: 1,
     spread_x: 0.0,
     direction_mode: 'BOTH',
-    walk_speed: 0.85,
+    walk_speed: 0.52,
     respawn_min_sec: 2.0,
     respawn_max_sec: 6.5,
     casts_reflection: 1,
@@ -348,11 +348,11 @@ export const ACTOR_ROLE_PRESETS = Object.freeze({
     spawner_mode: 'POOL',
     depth_plane: 'STAGE',
     defaultZ: 0.29,
-    frame_count: 6,
-    anim_fps: 7.5,
+    frame_count: 4,
+    anim_fps: 5.2,
     defaultPool: [
-      { sprite_path: './assets/sprites/pedestrian_walk_001.png', frame_count: 6, anim_fps: 7.5, weight: 1.0 },
-      { sprite_path: './assets/sprites/pedestrian_walk_002.png', frame_count: 6, anim_fps: 7.5, weight: 1.0 },
+      { sprite_path: './assets/sprites/pedestrian_walk_001.png', frame_count: 4, anim_fps: 5.2, weight: 1.0 },
+      { sprite_path: './assets/sprites/pedestrian_walk_002.png', frame_count: 4, anim_fps: 5.2, weight: 1.0 },
     ],
     glow_enabled: 0,
     light_color: '#d99b43',
@@ -360,7 +360,7 @@ export const ACTOR_ROLE_PRESETS = Object.freeze({
     max_concurrent: 2,
     spread_x: 0.0,
     direction_mode: 'BOTH',
-    walk_speed: 0.85,
+    walk_speed: 0.52,
     respawn_min_sec: 2.0,
     respawn_max_sec: 6.5,
     casts_reflection: 1,
@@ -1250,8 +1250,8 @@ export class ClockAndWeatherSys {
       overrides.actorSeed !== undefined && overrides.actorSeed !== null
         ? Number(overrides.actorSeed) || 0
         : hashSeedString(
-            `${runRow ? runRow.run_id : 'TITLE'}|${environmentKey || 'NONE'}|${timeOfDayKey}|${weatherKey}|${encounterStep}`
-          );
+          `${runRow ? runRow.run_id : 'TITLE'}|${environmentKey || 'NONE'}|${timeOfDayKey}|${weatherKey}|${encounterStep}`
+        );
 
     const actorContext = {
       timeOfDayKey,
