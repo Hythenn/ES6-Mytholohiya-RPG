@@ -86,6 +86,7 @@ const server = http.createServer((req, res) => {
           if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
             throw new Error('Expected JSON object');
           }
+          fs.mkdirSync(path.dirname(defaultsPath), { recursive: true });
           fs.writeFile(defaultsPath, JSON.stringify(parsed, null, 2) + '\n', 'utf8', (wErr) => {
             if (wErr) {
               res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -103,7 +104,96 @@ const server = http.createServer((req, res) => {
       return;
     }
   }
+  if (urlPath === '/api/graphics-calibration') {
+    const calPath = path.join(WWW_ROOT, 'assets', 'graphics_calibration.json');
+    if (req.method === 'GET') {
+      fs.readFile(calPath, 'utf8', (err, data) => {
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-cache',
+        });
+        res.end(err ? '{}' : data);
+      });
+      return;
+    }
+    if (req.method === 'POST') {
+      let body = '';
+      req.on('data', (chunk) => {
+        body += chunk;
+        if (body.length > 1024 * 64) req.destroy();
+      });
+      req.on('end', () => {
+        try {
+          const parsed = JSON.parse(body || '{}');
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            throw new Error('Expected JSON object');
+          }
+          fs.mkdirSync(path.dirname(calPath), { recursive: true });
+          fs.writeFile(calPath, JSON.stringify(parsed, null, 2) + '\n', 'utf8', (wErr) => {
+            if (wErr) {
+              res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+              res.end(JSON.stringify({ error: wErr.message }));
+              return;
+            }
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: true, calibration: parsed }));
+          });
+        } catch (parseErr) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: parseErr.message }));
+        }
+      });
+      return;
+    }
+  }
   if (urlPath === '/db/mytholohiya.sqlite') {
+    if (req.method === 'POST') {
+      const chunks = [];
+      let totalBytes = 0;
+      const MAX_BYTES = 64 * 1024 * 1024;
+
+      req.on('data', (chunk) => {
+        totalBytes += chunk.length;
+        if (totalBytes > MAX_BYTES) {
+          res.writeHead(413, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: false, error: 'Payload too large' }));
+          req.destroy();
+          return;
+        }
+        chunks.push(chunk);
+      });
+
+      req.on('end', () => {
+        const buf = Buffer.concat(chunks);
+        if (buf.length < 16 || buf.subarray(0, 16).toString('utf8') !== 'SQLite format 3\0') {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: false, error: 'Invalid SQLite binary header' }));
+          return;
+        }
+
+        const uniqueSuffix = `${process.pid}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const tmpFile = `${DB_FILE}.${uniqueSuffix}.tmp`;
+        fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
+        fs.writeFile(tmpFile, buf, (writeErr) => {
+          if (writeErr) {
+            res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: false, error: writeErr.message }));
+            return;
+          }
+          fs.rename(tmpFile, DB_FILE, (renameErr) => {
+            if (renameErr) {
+              res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+              res.end(JSON.stringify({ ok: false, error: renameErr.message }));
+              return;
+            }
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: true, bytes: buf.length }));
+          });
+        });
+      });
+      return;
+    }
+
     fs.stat(DB_FILE, (err, stats) => {
       if (err || !stats.isFile()) {
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });

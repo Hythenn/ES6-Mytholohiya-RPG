@@ -78,6 +78,10 @@ export class DevToolsPanel {
     this._refreshAll();
   }
 
+  syncGraphicsSettings(settings) {
+    this._envStudioView?.syncGraphicsSettings(settings);
+  }
+
   destroy() {
     if (this._graphView) {
       this._graphView.destroy();
@@ -634,7 +638,30 @@ export class DevToolsPanel {
       ? `Edit Record in ${this._selectedTable}`
       : `Create Record in ${this._selectedTable}`;
 
+    const autoPkTables = new Set([
+      'world_environments',
+      'world_environment_layers',
+      'world_environment_actors',
+      'factions',
+      'story_arcs',
+      'creatures',
+      'items',
+      'character_backgrounds',
+      'talents',
+      'shrine_boons',
+      'survival_conditions',
+      'encounters',
+      'encounter_states',
+      'encounter_transitions',
+      'faction_rivalries',
+      'player_profiles',
+      'character_runs',
+      'run_inventory',
+    ]);
+    const hideAutoPk = autoPkTables.has(this._selectedTable) && schema.primaryKeys.length === 1;
+
     const fieldsHtml = schema.columns
+      .filter((col) => !(hideAutoPk && schema.primaryKeys.includes(col.name)))
       .map((col) => {
         const rawVal = existingRow
           ? existingRow[col.name]
@@ -672,6 +699,12 @@ export class DevToolsPanel {
       const formData = new FormData(form);
       const payload = {};
       for (const col of schema.columns) {
+        if (hideAutoPk && schema.primaryKeys.includes(col.name)) {
+          if (isEditing && existingRow) {
+            payload[col.name] = existingRow[col.name];
+          }
+          continue;
+        }
         payload[col.name] = formData.get(col.name);
       }
 

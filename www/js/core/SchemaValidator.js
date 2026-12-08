@@ -20,13 +20,29 @@ export const DEPTH_PLANE_BANDS = Object.freeze({
   FG_NEAR: { label: 'Foreground 1 (Nearest)', minZ: 0.0, maxZ: 0.07, defaultZ: 0.03 },
   FG_MID: { label: 'Foreground 2 (Mid)', minZ: 0.08, maxZ: 0.14, defaultZ: 0.11 },
   FG_FAR: { label: 'Foreground 3 (Far)', minZ: 0.15, maxZ: 0.22, defaultZ: 0.18 },
-  STAGE: { label: 'Walkway / Stage', minZ: 0.25, maxZ: 0.38, defaultZ: 0.31 },
-  STRUCTURES: { label: 'Structures & Stalls', minZ: 0.4, maxZ: 0.54, defaultZ: 0.47 },
+  STAGE: { label: 'Stage', minZ: 0.25, maxZ: 0.38, defaultZ: 0.31 },
+  STRUCTURES: { label: 'Structures', minZ: 0.4, maxZ: 0.54, defaultZ: 0.47 },
   NEAR_BG: { label: 'Near Background', minZ: 0.58, maxZ: 0.72, defaultZ: 0.65 },
   FAR_BG: { label: 'Far Background', minZ: 0.75, maxZ: 0.88, defaultZ: 0.81 },
-  HORIZON: { label: 'Horizon & Vista', minZ: 0.9, maxZ: 1.0, defaultZ: 0.95 },
+  HORIZON: { label: 'Distant Horizon', minZ: 0.9, maxZ: 1.0, defaultZ: 0.95 },
 });
 export const ALLOWED_DEPTH_PLANES = Object.freeze(Object.keys(DEPTH_PLANE_BANDS));
+export const ALLOWED_ACTOR_CATEGORIES = Object.freeze([
+  'STATIONARY_STAGE',
+  'MOBILE_STAGE',
+  'STATIONARY_BG',
+  'MOBILE_BG',
+]);
+export const ALLOWED_ACTOR_DEPTH_PLANES = Object.freeze(['STAGE', 'NEAR_BG', 'FAR_BG']);
+export const ALLOWED_SPAWNER_MODES = Object.freeze(['SINGLE', 'POOL']);
+export const ALLOWED_RAIN_BEHAVIORS = Object.freeze([
+  'HIDE_IN_RAIN',
+  'REQUIRE_SHELTER',
+  'ALL_WEATHER',
+  'RAIN_ONLY',
+]);
+export const ALLOWED_CROWD_TIERS = Object.freeze(['EMPTY', 'SPARSE', 'NORMAL', 'BUSTLING']);
+export const ALLOWED_WALK_DIRECTIONS = Object.freeze(['LEFT', 'RIGHT', 'BOTH']);
 export const ALLOWED_STATE_TYPES = Object.freeze([
   'NARRATIVE',
   'TIMED_REFLEX',
@@ -141,6 +157,8 @@ export const TABLE_SCHEMAS = Object.freeze({
       { name: 'sway_factor', type: 'REAL', required: true, defaultValue: 0.0, min: 0, max: 2 },
       { name: 'casts_reflection', type: 'BOOLEAN', required: true, defaultValue: 1 },
       { name: 'flip_x', type: 'BOOLEAN', required: true, defaultValue: 0 },
+      { name: 'brightness', type: 'REAL', required: true, defaultValue: 50, min: 0, max: 100 },
+      { name: 'opacity', type: 'REAL', required: true, defaultValue: 1.0, min: 0, max: 1 },
       { name: 'allowed_times_of_day', type: 'JSON', required: false },
       { name: 'allowed_weathers', type: 'JSON', required: false },
       { name: 'required_world_tags', type: 'JSON', required: false },
@@ -198,6 +216,84 @@ export const TABLE_SCHEMAS = Object.freeze({
       { name: 'description', type: 'TEXT', required: false },
     ],
     foreignKeys: [],
+  },
+
+  world_environment_actors: {
+    category: 'static',
+    primaryKeys: ['actor_id'],
+    displayNameColumn: 'display_name',
+    columns: [
+      { name: 'actor_id', type: 'TEXT', maxLength: 64, required: true, idDomain: 'WORLD_ENVIRONMENT_ACTOR' },
+      { name: 'environment_key', type: 'TEXT', maxLength: 32, required: true, idDomain: 'WORLD_ENVIRONMENT' },
+      { name: 'display_name', type: 'TEXT', maxLength: 80, required: true },
+      { name: 'actor_category', type: 'TEXT', maxLength: 24, required: true, defaultValue: 'STATIONARY_STAGE', enumValues: ALLOWED_ACTOR_CATEGORIES },
+      { name: 'spawner_mode', type: 'TEXT', maxLength: 16, required: true, defaultValue: 'SINGLE', enumValues: ALLOWED_SPAWNER_MODES },
+      { name: 'depth_plane', type: 'TEXT', maxLength: 24, required: true, defaultValue: 'STAGE', enumValues: ALLOWED_ACTOR_DEPTH_PLANES },
+      { name: 'z_depth', type: 'REAL', required: true, defaultValue: 0.31, min: 0, max: 1 },
+      { name: 'x_offset', type: 'REAL', required: true, defaultValue: 0.0 },
+      { name: 'y_offset', type: 'REAL', required: true, defaultValue: 0.0 },
+      { name: 'scale', type: 'REAL', required: true, defaultValue: 1.0, minExclusive: 0 },
+      { name: 'sort_order', type: 'INTEGER', required: true, defaultValue: 0 },
+      { name: 'sprite_path', type: 'TEXT', maxLength: 255, required: false },
+      { name: 'emissive_path', type: 'TEXT', maxLength: 255, required: false },
+      { name: 'glow_enabled', type: 'BOOLEAN', required: true, defaultValue: 1 },
+      { name: 'light_color', type: 'TEXT', maxLength: 16, required: false },
+      { name: 'light_intensity', type: 'REAL', required: true, defaultValue: 0.0, min: 0 },
+      { name: 'frame_count', type: 'INTEGER', required: true, defaultValue: 1, min: 1, max: 64 },
+      { name: 'anim_fps', type: 'REAL', required: true, defaultValue: 6.0, min: 0, max: 60 },
+      { name: 'sprite_pool', type: 'JSON', required: false },
+      { name: 'max_concurrent', type: 'INTEGER', required: true, defaultValue: 1, min: 1, max: 32 },
+      { name: 'spread_x', type: 'REAL', required: true, defaultValue: 0.0, min: 0, max: 20 },
+      { name: 'direction_mode', type: 'TEXT', maxLength: 16, required: true, defaultValue: 'BOTH', enumValues: ALLOWED_WALK_DIRECTIONS },
+      { name: 'walk_speed', type: 'REAL', required: true, defaultValue: 0.85, min: 0.05, max: 8.0 },
+      { name: 'respawn_min_sec', type: 'REAL', required: true, defaultValue: 1.5, min: 0, max: 120 },
+      { name: 'respawn_max_sec', type: 'REAL', required: true, defaultValue: 5.0, min: 0, max: 180 },
+      { name: 'use_custom_bounds', type: 'BOOLEAN', required: true, defaultValue: 0 },
+      { name: 'min_x', type: 'REAL', required: true, defaultValue: -6.0 },
+      { name: 'max_x', type: 'REAL', required: true, defaultValue: 6.0 },
+      { name: 'flip_x', type: 'BOOLEAN', required: true, defaultValue: 0 },
+      { name: 'casts_reflection', type: 'BOOLEAN', required: true, defaultValue: 1 },
+      { name: 'brightness', type: 'REAL', required: true, defaultValue: 50, min: 0, max: 100 },
+      { name: 'opacity', type: 'REAL', required: true, defaultValue: 1.0, min: 0, max: 1 },
+      { name: 'slot_key', type: 'TEXT', maxLength: 48, required: false, isId: true },
+      { name: 'spawn_chance', type: 'REAL', required: true, defaultValue: 1.0, min: 0, max: 1 },
+      { name: 'rain_behavior', type: 'TEXT', maxLength: 24, required: true, defaultValue: 'HIDE_IN_RAIN', enumValues: ALLOWED_RAIN_BEHAVIORS },
+      { name: 'min_crowd_tier', type: 'TEXT', maxLength: 16, required: true, defaultValue: 'SPARSE', enumValues: ALLOWED_CROWD_TIERS },
+      { name: 'allowed_times_of_day', type: 'JSON', required: false },
+      { name: 'allowed_weathers', type: 'JSON', required: false },
+      { name: 'required_world_tags', type: 'JSON', required: false },
+      { name: 'forbidden_world_tags', type: 'JSON', required: false },
+      { name: 'min_spirit_threat', type: 'INTEGER', required: false, min: 0 },
+      { name: 'max_spirit_threat', type: 'INTEGER', required: false, min: 0 },
+      { name: 'faction_id', type: 'TEXT', maxLength: 64, required: false, idDomain: 'FACTION' },
+      { name: 'stance_code', type: 'TEXT', maxLength: 32, required: false, idDomain: 'RIVALRY_STANCE' },
+      { name: 'is_enabled', type: 'BOOLEAN', required: true, defaultValue: 1 },
+      { name: 'schema_status', type: 'TEXT', maxLength: 16, required: true, defaultValue: 'DRAFT', enumValues: ALLOWED_SCHEMA_STATUSES },
+      { name: 'dev_notes', type: 'TEXT', required: false },
+    ],
+    foreignKeys: [
+      {
+        columns: ['environment_key'],
+        refTable: 'world_environments',
+        refColumns: ['environment_key'],
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+      },
+      {
+        columns: ['faction_id'],
+        refTable: 'factions',
+        refColumns: ['faction_id'],
+        onDelete: 'SET NULL',
+        onUpdate: 'CASCADE',
+      },
+      {
+        columns: ['stance_code'],
+        refTable: 'faction_rivalry_stance_types',
+        refColumns: ['stance_code'],
+        onDelete: 'SET NULL',
+        onUpdate: 'CASCADE',
+      },
+    ],
   },
 
   story_arcs: {
@@ -972,6 +1068,8 @@ export const SCHEMA_TABLE_DDL = Object.freeze([
     sway_factor REAL NOT NULL DEFAULT 0.0 CHECK (sway_factor >= 0 AND sway_factor <= 2),
     casts_reflection INTEGER NOT NULL DEFAULT 1 CHECK (casts_reflection IN (0, 1)),
     flip_x INTEGER NOT NULL DEFAULT 0 CHECK (flip_x IN (0, 1)),
+    brightness REAL NOT NULL DEFAULT 50 CHECK (brightness >= 0 AND brightness <= 100),
+    opacity REAL NOT NULL DEFAULT 1.0 CHECK (opacity >= 0 AND opacity <= 1),
     allowed_times_of_day TEXT CHECK (allowed_times_of_day IS NULL OR json_valid(allowed_times_of_day)),
     allowed_weathers TEXT CHECK (allowed_weathers IS NULL OR json_valid(allowed_weathers)),
     required_world_tags TEXT CHECK (required_world_tags IS NULL OR json_valid(required_world_tags)),
@@ -1018,6 +1116,77 @@ export const SCHEMA_TABLE_DDL = Object.freeze([
     stance_code TEXT NOT NULL PRIMARY KEY,
     display_name TEXT NOT NULL,
     description TEXT
+  ) STRICT;`,
+
+  `CREATE TABLE IF NOT EXISTS world_environment_actors (
+    actor_id TEXT NOT NULL PRIMARY KEY,
+    environment_key TEXT NOT NULL,
+    display_name TEXT NOT NULL,
+    actor_category TEXT NOT NULL DEFAULT 'STATIONARY_STAGE' CHECK (actor_category IN ('STATIONARY_STAGE', 'MOBILE_STAGE', 'STATIONARY_BG', 'MOBILE_BG')),
+    spawner_mode TEXT NOT NULL DEFAULT 'SINGLE' CHECK (spawner_mode IN ('SINGLE', 'POOL')),
+    depth_plane TEXT NOT NULL DEFAULT 'STAGE' CHECK (depth_plane IN ('STAGE', 'NEAR_BG', 'FAR_BG')),
+    z_depth REAL NOT NULL DEFAULT 0.31 CHECK (z_depth >= 0 AND z_depth <= 1),
+    x_offset REAL NOT NULL DEFAULT 0.0,
+    y_offset REAL NOT NULL DEFAULT 0.0,
+    scale REAL NOT NULL DEFAULT 1.0 CHECK (scale > 0),
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    sprite_path TEXT,
+    emissive_path TEXT,
+    glow_enabled INTEGER NOT NULL DEFAULT 1 CHECK (glow_enabled IN (0, 1)),
+    light_color TEXT,
+    light_intensity REAL NOT NULL DEFAULT 0.0 CHECK (light_intensity >= 0),
+    frame_count INTEGER NOT NULL DEFAULT 1 CHECK (frame_count >= 1 AND frame_count <= 64),
+    anim_fps REAL NOT NULL DEFAULT 6.0 CHECK (anim_fps >= 0 AND anim_fps <= 60),
+    sprite_pool TEXT CHECK (sprite_pool IS NULL OR json_valid(sprite_pool)),
+    max_concurrent INTEGER NOT NULL DEFAULT 1 CHECK (max_concurrent >= 1 AND max_concurrent <= 32),
+    spread_x REAL NOT NULL DEFAULT 0.0 CHECK (spread_x >= 0 AND spread_x <= 20),
+    direction_mode TEXT NOT NULL DEFAULT 'BOTH' CHECK (direction_mode IN ('LEFT', 'RIGHT', 'BOTH')),
+    walk_speed REAL NOT NULL DEFAULT 0.85 CHECK (walk_speed >= 0.05 AND walk_speed <= 8.0),
+    respawn_min_sec REAL NOT NULL DEFAULT 1.5 CHECK (respawn_min_sec >= 0 AND respawn_min_sec <= 120),
+    respawn_max_sec REAL NOT NULL DEFAULT 5.0 CHECK (respawn_max_sec >= 0 AND respawn_max_sec <= 180),
+    use_custom_bounds INTEGER NOT NULL DEFAULT 0 CHECK (use_custom_bounds IN (0, 1)),
+    min_x REAL NOT NULL DEFAULT -6.0,
+    max_x REAL NOT NULL DEFAULT 6.0,
+    flip_x INTEGER NOT NULL DEFAULT 0 CHECK (flip_x IN (0, 1)),
+    casts_reflection INTEGER NOT NULL DEFAULT 1 CHECK (casts_reflection IN (0, 1)),
+    brightness REAL NOT NULL DEFAULT 50 CHECK (brightness >= 0 AND brightness <= 100),
+    opacity REAL NOT NULL DEFAULT 1.0 CHECK (opacity >= 0 AND opacity <= 1),
+    slot_key TEXT,
+    spawn_chance REAL NOT NULL DEFAULT 1.0 CHECK (spawn_chance >= 0 AND spawn_chance <= 1),
+    rain_behavior TEXT NOT NULL DEFAULT 'HIDE_IN_RAIN' CHECK (rain_behavior IN ('HIDE_IN_RAIN', 'REQUIRE_SHELTER', 'ALL_WEATHER', 'RAIN_ONLY')),
+    min_crowd_tier TEXT NOT NULL DEFAULT 'SPARSE' CHECK (min_crowd_tier IN ('EMPTY', 'SPARSE', 'NORMAL', 'BUSTLING')),
+    allowed_times_of_day TEXT CHECK (allowed_times_of_day IS NULL OR json_valid(allowed_times_of_day)),
+    allowed_weathers TEXT CHECK (allowed_weathers IS NULL OR json_valid(allowed_weathers)),
+    required_world_tags TEXT CHECK (required_world_tags IS NULL OR json_valid(required_world_tags)),
+    forbidden_world_tags TEXT CHECK (forbidden_world_tags IS NULL OR json_valid(forbidden_world_tags)),
+    min_spirit_threat INTEGER CHECK (min_spirit_threat IS NULL OR min_spirit_threat >= 0),
+    max_spirit_threat INTEGER CHECK (max_spirit_threat IS NULL OR max_spirit_threat >= 0),
+    faction_id TEXT,
+    stance_code TEXT,
+    is_enabled INTEGER NOT NULL DEFAULT 1 CHECK (is_enabled IN (0, 1)),
+    schema_status TEXT NOT NULL DEFAULT 'DRAFT' CHECK (schema_status IN ('DRAFT', 'PUBLISHED', 'DEPRECATED')),
+    dev_notes TEXT,
+    CHECK (respawn_max_sec >= respawn_min_sec),
+    CHECK (max_x >= min_x),
+    CHECK (min_spirit_threat IS NULL OR max_spirit_threat IS NULL OR max_spirit_threat >= min_spirit_threat),
+    CHECK (
+      (spawner_mode = 'SINGLE' AND sprite_path IS NOT NULL AND length(trim(sprite_path)) > 0) OR
+      (spawner_mode = 'POOL' AND sprite_pool IS NOT NULL AND json_type(sprite_pool) = 'array')
+    ),
+    CHECK (
+      (actor_category IN ('STATIONARY_STAGE', 'MOBILE_STAGE') AND depth_plane = 'STAGE' AND z_depth >= 0.25 AND z_depth <= 0.38) OR
+      (actor_category IN ('STATIONARY_BG', 'MOBILE_BG') AND (
+        (depth_plane = 'NEAR_BG' AND z_depth >= 0.58 AND z_depth <= 0.72) OR
+        (depth_plane = 'FAR_BG' AND z_depth >= 0.75 AND z_depth <= 0.88)
+      ))
+    ),
+    CHECK (actor_id GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]' OR actor_id LIKE (environment_key || '_A%')),
+    FOREIGN KEY (environment_key) REFERENCES world_environments (environment_key)
+      ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (faction_id) REFERENCES factions (faction_id)
+      ON DELETE SET NULL ON UPDATE CASCADE,
+    FOREIGN KEY (stance_code) REFERENCES faction_rivalry_stance_types (stance_code)
+      ON DELETE SET NULL ON UPDATE CASCADE
   ) STRICT;`,
 
   `CREATE TABLE IF NOT EXISTS story_arcs (
@@ -1424,6 +1593,9 @@ export const SCHEMA_TABLE_DDL = Object.freeze([
 export const SCHEMA_INDEX_DDL = Object.freeze([
   `CREATE INDEX IF NOT EXISTS idx_world_environments_weather ON world_environments (weather_key);`,
   `CREATE INDEX IF NOT EXISTS idx_world_env_layers_env_sort ON world_environment_layers (environment_key, z_depth, sort_order);`,
+  `CREATE INDEX IF NOT EXISTS idx_world_env_actors_env_sort ON world_environment_actors (environment_key, z_depth, sort_order);`,
+  `CREATE INDEX IF NOT EXISTS idx_world_env_actors_faction ON world_environment_actors (faction_id);`,
+  `CREATE INDEX IF NOT EXISTS idx_world_env_actors_stance ON world_environment_actors (stance_code);`,
   `CREATE INDEX IF NOT EXISTS idx_story_arcs_env ON story_arcs (environment_key);`,
   `CREATE INDEX IF NOT EXISTS idx_creatures_faction ON creatures (faction_id);`,
   `CREATE INDEX IF NOT EXISTS idx_encounters_director ON encounters (schema_status, is_global_random, arc_id, environment_key);`,
@@ -1693,6 +1865,63 @@ export class SchemaValidator {
         } else if (row.z_depth < 0 || row.z_depth > 1) {
           errors.push(`Unattached root layer z_depth must be between 0 and 1 (got ${row.z_depth}).`);
         }
+      }
+    }
+
+    if (tableName === 'world_environment_actors') {
+      if (
+        row.actor_id &&
+        row.environment_key &&
+        !IdValidator.isNumeric8(row.actor_id) &&
+        !row.actor_id.startsWith(`${row.environment_key}_A`)
+      ) {
+        errors.push(`Scoped actor_id "${row.actor_id}" must start with "${row.environment_key}_A".`);
+      }
+      const isStage =
+        row.actor_category === 'STATIONARY_STAGE' || row.actor_category === 'MOBILE_STAGE';
+      if (isStage && row.depth_plane !== 'STAGE') {
+        errors.push(`${row.actor_category} actors must use depth_plane "STAGE".`);
+      }
+      if (!isStage && row.depth_plane !== 'NEAR_BG' && row.depth_plane !== 'FAR_BG') {
+        errors.push(`${row.actor_category} actors must use depth_plane "NEAR_BG" or "FAR_BG".`);
+      }
+      if (row.z_depth != null) {
+        const band = DEPTH_PLANE_BANDS[row.depth_plane];
+        if (band && (row.z_depth < band.minZ || row.z_depth > band.maxZ)) {
+          errors.push(
+            `Actor z_depth for ${row.depth_plane} must be between ${band.minZ} and ${band.maxZ} (got ${row.z_depth}).`
+          );
+        }
+      }
+      if (row.spawner_mode === 'SINGLE' && (!row.sprite_path || !String(row.sprite_path).trim())) {
+        errors.push('SINGLE spawner_mode requires a non-empty sprite_path.');
+      }
+      if (row.spawner_mode === 'POOL') {
+        try {
+          const parsed = typeof row.sprite_pool === 'string' ? JSON.parse(row.sprite_pool) : row.sprite_pool;
+          if (!Array.isArray(parsed) || parsed.length === 0) {
+            errors.push('POOL spawner_mode requires a non-empty sprite_pool JSON array.');
+          }
+        } catch {
+          errors.push('POOL spawner_mode requires valid sprite_pool JSON.');
+        }
+      }
+      if (
+        row.respawn_min_sec != null &&
+        row.respawn_max_sec != null &&
+        Number(row.respawn_max_sec) < Number(row.respawn_min_sec)
+      ) {
+        errors.push('respawn_max_sec must be >= respawn_min_sec.');
+      }
+      if (row.min_x != null && row.max_x != null && Number(row.max_x) < Number(row.min_x)) {
+        errors.push('max_x must be >= min_x.');
+      }
+      if (
+        row.min_spirit_threat != null &&
+        row.max_spirit_threat != null &&
+        Number(row.max_spirit_threat) < Number(row.min_spirit_threat)
+      ) {
+        errors.push('max_spirit_threat must be >= min_spirit_threat.');
       }
     }
 

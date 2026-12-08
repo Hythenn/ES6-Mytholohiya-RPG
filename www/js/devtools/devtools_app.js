@@ -32,6 +32,12 @@ async function bootstrapDevToolsWindow() {
 
   const realDb = new DatabaseConnection({ storageAdapter });
   await realDb.init();
+  if (typeof localStorage !== 'undefined' && localStorage.getItem('mytholohiya_title_actors_v2') !== '1') {
+    const syncedActors = await realDb.syncActorsFromSeedDb({ replaceEnvKeys: ['ENV_01'] });
+    if (syncedActors > 0) {
+      localStorage.setItem('mytholohiya_title_actors_v2', '1');
+    }
+  }
 
   const fkPragma = realDb.getForeignKeysPragma();
   const tableCount = realDb.listTables().length;
@@ -131,7 +137,20 @@ async function bootstrapDevToolsWindow() {
   const persistAndNotify = async () => {
     if (isApplyingRemote || inSandbox) return;
     try {
-      await realDb.save();
+      const bytes = await realDb.save();
+      try {
+        const res = await fetch('./db/mytholohiya.sqlite', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream' },
+          body: bytes,
+        });
+        if (!res.ok) {
+          logService.logProgram('WARN', 'STORAGE', `Disk .sqlite save returned HTTP ${res.status}.`);
+        }
+      } catch (diskErr) {
+        logService.logProgram('WARN', 'STORAGE', 'Could not write to disk .sqlite (running offline or static host).', diskErr.message);
+      }
+
       if (channel) {
         channel.postMessage({ type: 'DB_UPDATED', source: 'devtools' });
         channel.postMessage({
@@ -179,6 +198,8 @@ async function bootstrapDevToolsWindow() {
         }
       } else if (msg.type === 'GAME_STATE' && msg.state) {
         gameStateBadgeEl.textContent = `Game Tab: ${msg.state}`;
+      } else if (msg.type === 'GRAPHICS_SETTINGS_UPDATED' && msg.settings) {
+        panel.syncGraphicsSettings(msg.settings);
       }
     };
 

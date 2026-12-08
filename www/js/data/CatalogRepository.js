@@ -103,6 +103,26 @@ export class CatalogRepository {
     );
   }
 
+  upsertWorldEnvironmentActor(entry) {
+    return this._upsertRecord('world_environment_actors', entry).actor_id;
+  }
+
+  getWorldEnvironmentActors(environmentKey = null) {
+    if (environmentKey) {
+      const envId = IdValidator.normalize(environmentKey, { domain: 'WORLD_ENVIRONMENT' });
+      return this._db.query(
+        `SELECT * FROM world_environment_actors
+         WHERE environment_key = ?
+         ORDER BY z_depth DESC, sort_order ASC, actor_id ASC;`,
+        [envId]
+      );
+    }
+    return this._db.query(
+      `SELECT * FROM world_environment_actors
+       ORDER BY environment_key ASC, z_depth DESC, sort_order ASC, actor_id ASC;`
+    );
+  }
+
   // ---------------------------------------------------------------------------
   // Factions & Rivalries
   // ---------------------------------------------------------------------------
@@ -272,6 +292,7 @@ export class CatalogRepository {
       world_environment_layers: (r) => this.upsertWorldEnvironmentLayer(r),
       factions: (r) => this.upsertFaction(r),
       faction_rivalry_stance_types: (r) => this.upsertRivalryStanceType(r),
+      world_environment_actors: (r) => this.upsertWorldEnvironmentActor(r),
       story_arcs: (r) => this.upsertStoryArc(r),
       creatures: (r) => this.upsertCreature(r),
       items: (r) => this.upsertItem(r),

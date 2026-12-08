@@ -1,1 +1,607 @@
-{}
+{
+  "./assets/sprites/bahay_na_bato_001.png": {
+    "baseScale": 1.1,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 1.0599,
+    "shelterZones": [
+      {
+        "uMin": -0.41,
+        "uMax": 0.36,
+        "vCeiling": 0.36,
+        "zReach": 0.17
+      }
+    ]
+  },
+  "./assets/sprites/market_stall_001.png": {
+    "baseScale": 0.4,
+    "defaultX": 0,
+    "defaultY": 0.2,
+    "aspectRatio": 1.3681,
+    "shelterZones": [
+      {
+        "uMin": -0.44,
+        "uMax": 0.44,
+        "vCeiling": 0.66,
+        "zReach": 0.17
+      }
+    ]
+  },
+  "./assets/sprites/lamppost_001.png": {
+    "baseScale": 0.6,
+    "defaultX": 0.05,
+    "defaultY": 0,
+    "aspectRatio": 0.3347
+  },
+  "./assets/sprites/church_001.png": {
+    "baseScale": 1.95,
+    "defaultX": 0,
+    "defaultY": 0.2,
+    "aspectRatio": 1.2759,
+    "shelterZones": [
+      {
+        "uMin": -0.18,
+        "uMax": 0.18,
+        "vCeiling": 0.32,
+        "zReach": 0.15
+      }
+    ]
+  },
+  "./assets/sprites/banner_002.png": {
+    "baseScale": 0.176,
+    "defaultX": 0.13,
+    "defaultY": 1.08,
+    "aspectRatio": 3.7771
+  },
+  "./assets/sprites/bridge_railing_001.png": {
+    "baseScale": 0.2,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 2.9622
+  },
+  "./assets/sprites/banner_001.png": {
+    "baseScale": 0.3,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 1.7484
+  },
+  "./assets/sprites/far_town_skyline_001.png": {
+    "baseScale": 1,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 5.6393
+  },
+  "./assets/sprites/horizon_mountains_001.png": {
+    "baseScale": 1,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 2.7631
+  },
+  "./assets/sprites/tree_002.png": {
+    "baseScale": 1,
+    "defaultX": 0,
+    "defaultY": -0.2,
+    "aspectRatio": 6.7103
+  },
+  "./assets/sprites/far_town_skyline_002.png": {
+    "baseScale": 0.6,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 6.5223
+  },
+  "./assets/sprites/horizon_viaduct_001.png": {
+    "baseScale": 1,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 1.8696
+  },
+  "./assets/sprites/horizon_viaduct_002.png": {
+    "baseScale": 1,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 1.7871
+  },
+  "./assets/sprites/vendor_001.png": {
+    "baseScale": 0.28,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 1.5738,
+    "actorPreset": {
+      "presetKey": "MARKET_VENDOR",
+      "defaultName": "Market Vendor",
+      "actor_category": "STATIONARY_STAGE",
+      "spawner_mode": "SINGLE",
+      "depth_plane": "STAGE",
+      "defaultZ": 0.36,
+      "frame_count": 4,
+      "anim_fps": 5,
+      "glow_enabled": 0,
+      "light_color": "#d99b43",
+      "light_intensity": 0,
+      "emissive_path": null,
+      "direction_mode": "BOTH",
+      "walk_speed": 0.85,
+      "respawn_min_sec": 1.5,
+      "respawn_max_sec": 5,
+      "casts_reflection": 1,
+      "spawn_chance": 1,
+      "rain_behavior": "REQUIRE_SHELTER",
+      "min_crowd_tier": "SPARSE",
+      "allowed_times_of_day": [
+        "DAWN",
+        "SUNRISE",
+        "EARLY_MORNING",
+        "LATE_MORNING",
+        "NOON",
+        "EARLY_AFTERNOON",
+        "LATE_AFTERNOON",
+        "SUNSET",
+        "DUSK"
+      ],
+      "allowed_weathers": null,
+      "required_world_tags": null,
+      "forbidden_world_tags": [
+        "TAG_CURFEW"
+      ],
+      "min_spirit_threat": null,
+      "max_spirit_threat": 65
+    }
+  },
+  "./assets/sprites/townsfolk_idle_001.png": {
+    "baseScale": 0.28,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 1.7812,
+    "actorPreset": {
+      "presetKey": "IDLE_TOWNSFOLK",
+      "defaultName": "Idle Townsfolk",
+      "actor_category": "STATIONARY_STAGE",
+      "spawner_mode": "SINGLE",
+      "depth_plane": "STAGE",
+      "defaultZ": 0.31,
+      "frame_count": 4,
+      "anim_fps": 5.5,
+      "glow_enabled": 0,
+      "light_color": "#d99b43",
+      "light_intensity": 0,
+      "emissive_path": null,
+      "direction_mode": "BOTH",
+      "walk_speed": 0.85,
+      "respawn_min_sec": 1.5,
+      "respawn_max_sec": 5,
+      "casts_reflection": 1,
+      "spawn_chance": 0.9,
+      "rain_behavior": "HIDE_IN_RAIN",
+      "min_crowd_tier": "SPARSE",
+      "allowed_times_of_day": [
+        "SUNRISE",
+        "EARLY_MORNING",
+        "LATE_MORNING",
+        "NOON",
+        "EARLY_AFTERNOON",
+        "LATE_AFTERNOON",
+        "SUNSET",
+        "DUSK"
+      ],
+      "allowed_weathers": null,
+      "required_world_tags": null,
+      "forbidden_world_tags": [
+        "TAG_CURFEW"
+      ],
+      "min_spirit_threat": null,
+      "max_spirit_threat": 55
+    }
+  },
+  "./assets/sprites/guardia_watch_001.png": {
+    "baseScale": 0.28,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 2.0635,
+    "actorPreset": {
+      "presetKey": "NIGHT_WATCHMAN",
+      "defaultName": "Night Watchman",
+      "actor_category": "STATIONARY_STAGE",
+      "spawner_mode": "SINGLE",
+      "depth_plane": "STAGE",
+      "defaultZ": 0.33,
+      "frame_count": 4,
+      "anim_fps": 5,
+      "glow_enabled": 1,
+      "light_color": "#d99b43",
+      "light_intensity": 0.75,
+      "emissive_path": "./assets/sprites/glow_guardia_watch_001.png",
+      "direction_mode": "BOTH",
+      "walk_speed": 0.75,
+      "respawn_min_sec": 2,
+      "respawn_max_sec": 6,
+      "casts_reflection": 1,
+      "spawn_chance": 1,
+      "rain_behavior": "ALL_WEATHER",
+      "min_crowd_tier": "EMPTY",
+      "allowed_times_of_day": [
+        "DUSK",
+        "NIGHT",
+        "MIDNIGHT",
+        "WITCHING_HOUR",
+        "DAWN"
+      ],
+      "allowed_weathers": null,
+      "required_world_tags": null,
+      "forbidden_world_tags": null,
+      "min_spirit_threat": null,
+      "max_spirit_threat": null
+    }
+  },
+  "./assets/sprites/pedestrian_walk_001.png": {
+    "baseScale": 0.28,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 2.352,
+    "actorPreset": {
+      "presetKey": "STREET_PEDESTRIAN",
+      "defaultName": "Townsman Walker",
+      "actor_category": "MOBILE_STAGE",
+      "spawner_mode": "SINGLE",
+      "depth_plane": "STAGE",
+      "defaultZ": 0.29,
+      "frame_count": 6,
+      "anim_fps": 7.5,
+      "glow_enabled": 0,
+      "light_color": "#d99b43",
+      "light_intensity": 0,
+      "emissive_path": null,
+      "direction_mode": "BOTH",
+      "walk_speed": 0.85,
+      "respawn_min_sec": 2,
+      "respawn_max_sec": 6.5,
+      "casts_reflection": 1,
+      "spawn_chance": 1,
+      "rain_behavior": "HIDE_IN_RAIN",
+      "min_crowd_tier": "SPARSE",
+      "allowed_times_of_day": [
+        "DAWN",
+        "SUNRISE",
+        "EARLY_MORNING",
+        "LATE_MORNING",
+        "NOON",
+        "EARLY_AFTERNOON",
+        "LATE_AFTERNOON",
+        "SUNSET",
+        "DUSK",
+        "EVENING"
+      ],
+      "allowed_weathers": null,
+      "required_world_tags": null,
+      "forbidden_world_tags": [
+        "TAG_CURFEW"
+      ],
+      "min_spirit_threat": null,
+      "max_spirit_threat": 60
+    }
+  },
+  "./assets/sprites/pedestrian_walk_002.png": {
+    "baseScale": 0.28,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 2.6341,
+    "actorPreset": {
+      "presetKey": "STREET_PEDESTRIAN",
+      "defaultName": "Townswoman Walker",
+      "actor_category": "MOBILE_STAGE",
+      "spawner_mode": "SINGLE",
+      "depth_plane": "STAGE",
+      "defaultZ": 0.29,
+      "frame_count": 6,
+      "anim_fps": 7.5,
+      "glow_enabled": 0,
+      "light_color": "#d99b43",
+      "light_intensity": 0,
+      "emissive_path": null,
+      "direction_mode": "BOTH",
+      "walk_speed": 0.85,
+      "respawn_min_sec": 2,
+      "respawn_max_sec": 6.5,
+      "casts_reflection": 1,
+      "spawn_chance": 1,
+      "rain_behavior": "HIDE_IN_RAIN",
+      "min_crowd_tier": "SPARSE",
+      "allowed_times_of_day": [
+        "DAWN",
+        "SUNRISE",
+        "EARLY_MORNING",
+        "LATE_MORNING",
+        "NOON",
+        "EARLY_AFTERNOON",
+        "LATE_AFTERNOON",
+        "SUNSET",
+        "DUSK",
+        "EVENING"
+      ],
+      "allowed_weathers": null,
+      "required_world_tags": null,
+      "forbidden_world_tags": [
+        "TAG_CURFEW"
+      ],
+      "min_spirit_threat": null,
+      "max_spirit_threat": 60
+    }
+  },
+  "./assets/sprites/pedestrian_rain_001.png": {
+    "baseScale": 0.28,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 3.216,
+    "actorPreset": {
+      "presetKey": "RAIN_WALKER",
+      "defaultName": "Vakol Rain Walker",
+      "actor_category": "MOBILE_STAGE",
+      "spawner_mode": "SINGLE",
+      "depth_plane": "STAGE",
+      "defaultZ": 0.3,
+      "frame_count": 6,
+      "anim_fps": 8,
+      "glow_enabled": 0,
+      "light_color": "#d99b43",
+      "light_intensity": 0,
+      "emissive_path": null,
+      "direction_mode": "BOTH",
+      "walk_speed": 1.05,
+      "respawn_min_sec": 2.5,
+      "respawn_max_sec": 7,
+      "casts_reflection": 1,
+      "spawn_chance": 1,
+      "rain_behavior": "RAIN_ONLY",
+      "min_crowd_tier": "SPARSE",
+      "allowed_times_of_day": [
+        "DAWN",
+        "SUNRISE",
+        "EARLY_MORNING",
+        "LATE_MORNING",
+        "NOON",
+        "EARLY_AFTERNOON",
+        "LATE_AFTERNOON",
+        "SUNSET",
+        "DUSK",
+        "EVENING"
+      ],
+      "allowed_weathers": null,
+      "required_world_tags": null,
+      "forbidden_world_tags": [
+        "TAG_CURFEW"
+      ],
+      "min_spirit_threat": null,
+      "max_spirit_threat": 75
+    }
+  },
+  "./assets/sprites/bg_crowd_idle_001.png": {
+    "baseScale": 0.27,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 2.3721,
+    "actorPreset": {
+      "presetKey": "BG_CROWD_IDLE",
+      "defaultName": "Background Crowd",
+      "actor_category": "STATIONARY_BG",
+      "spawner_mode": "SINGLE",
+      "depth_plane": "NEAR_BG",
+      "defaultZ": 0.63,
+      "frame_count": 3,
+      "anim_fps": 4,
+      "glow_enabled": 0,
+      "light_color": "#d99b43",
+      "light_intensity": 0,
+      "emissive_path": null,
+      "direction_mode": "BOTH",
+      "walk_speed": 0.55,
+      "respawn_min_sec": 1.5,
+      "respawn_max_sec": 5,
+      "casts_reflection": 0,
+      "spawn_chance": 1,
+      "rain_behavior": "HIDE_IN_RAIN",
+      "min_crowd_tier": "NORMAL",
+      "allowed_times_of_day": [
+        "SUNRISE",
+        "EARLY_MORNING",
+        "LATE_MORNING",
+        "NOON",
+        "EARLY_AFTERNOON",
+        "LATE_AFTERNOON",
+        "SUNSET",
+        "DUSK"
+      ],
+      "allowed_weathers": null,
+      "required_world_tags": null,
+      "forbidden_world_tags": [
+        "TAG_CURFEW"
+      ],
+      "min_spirit_threat": null,
+      "max_spirit_threat": 55
+    }
+  },
+  "./assets/sprites/bg_crowd_idle_002.png": {
+    "baseScale": 0.27,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 1.7857,
+    "actorPreset": {
+      "presetKey": "BG_CROWD_IDLE",
+      "defaultName": "Background Crowd",
+      "actor_category": "STATIONARY_BG",
+      "spawner_mode": "SINGLE",
+      "depth_plane": "NEAR_BG",
+      "defaultZ": 0.63,
+      "frame_count": 3,
+      "anim_fps": 4,
+      "glow_enabled": 0,
+      "light_color": "#d99b43",
+      "light_intensity": 0,
+      "emissive_path": null,
+      "direction_mode": "BOTH",
+      "walk_speed": 0.55,
+      "respawn_min_sec": 1.5,
+      "respawn_max_sec": 5,
+      "casts_reflection": 0,
+      "spawn_chance": 1,
+      "rain_behavior": "HIDE_IN_RAIN",
+      "min_crowd_tier": "NORMAL",
+      "allowed_times_of_day": [
+        "SUNRISE",
+        "EARLY_MORNING",
+        "LATE_MORNING",
+        "NOON",
+        "EARLY_AFTERNOON",
+        "LATE_AFTERNOON",
+        "SUNSET",
+        "DUSK"
+      ],
+      "allowed_weathers": null,
+      "required_world_tags": null,
+      "forbidden_world_tags": [
+        "TAG_CURFEW"
+      ],
+      "min_spirit_threat": null,
+      "max_spirit_threat": 55
+    }
+  },
+  "./assets/sprites/bg_walker_001.png": {
+    "baseScale": 0.27,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 1.3659,
+    "actorPreset": {
+      "presetKey": "BG_CROWD_WALKER",
+      "defaultName": "Background Walker",
+      "actor_category": "MOBILE_BG",
+      "spawner_mode": "SINGLE",
+      "depth_plane": "NEAR_BG",
+      "defaultZ": 0.64,
+      "frame_count": 4,
+      "anim_fps": 5.5,
+      "glow_enabled": 0,
+      "light_color": "#d99b43",
+      "light_intensity": 0,
+      "emissive_path": null,
+      "direction_mode": "BOTH",
+      "walk_speed": 0.55,
+      "respawn_min_sec": 1.5,
+      "respawn_max_sec": 5,
+      "casts_reflection": 0,
+      "spawn_chance": 1,
+      "rain_behavior": "HIDE_IN_RAIN",
+      "min_crowd_tier": "SPARSE",
+      "allowed_times_of_day": [
+        "DAWN",
+        "SUNRISE",
+        "EARLY_MORNING",
+        "LATE_MORNING",
+        "NOON",
+        "EARLY_AFTERNOON",
+        "LATE_AFTERNOON",
+        "SUNSET",
+        "DUSK",
+        "EVENING"
+      ],
+      "allowed_weathers": null,
+      "required_world_tags": null,
+      "forbidden_world_tags": [
+        "TAG_CURFEW"
+      ],
+      "min_spirit_threat": null,
+      "max_spirit_threat": 60
+    }
+  },
+  "./assets/sprites/bg_walker_002.png": {
+    "baseScale": 0.27,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 1.5,
+    "actorPreset": {
+      "presetKey": "BG_CROWD_WALKER",
+      "defaultName": "Background Walker",
+      "actor_category": "MOBILE_BG",
+      "spawner_mode": "SINGLE",
+      "depth_plane": "NEAR_BG",
+      "defaultZ": 0.64,
+      "frame_count": 4,
+      "anim_fps": 5.5,
+      "glow_enabled": 0,
+      "light_color": "#d99b43",
+      "light_intensity": 0,
+      "emissive_path": null,
+      "direction_mode": "BOTH",
+      "walk_speed": 0.55,
+      "respawn_min_sec": 1.5,
+      "respawn_max_sec": 5,
+      "casts_reflection": 0,
+      "spawn_chance": 1,
+      "rain_behavior": "HIDE_IN_RAIN",
+      "min_crowd_tier": "SPARSE",
+      "allowed_times_of_day": [
+        "DAWN",
+        "SUNRISE",
+        "EARLY_MORNING",
+        "LATE_MORNING",
+        "NOON",
+        "EARLY_AFTERNOON",
+        "LATE_AFTERNOON",
+        "SUNSET",
+        "DUSK",
+        "EVENING"
+      ],
+      "allowed_weathers": null,
+      "required_world_tags": null,
+      "forbidden_world_tags": [
+        "TAG_CURFEW"
+      ],
+      "min_spirit_threat": null,
+      "max_spirit_threat": 60
+    }
+  },
+  "./assets/sprites/bg_walker_003.png": {
+    "baseScale": 0.27,
+    "defaultX": 0,
+    "defaultY": 0,
+    "aspectRatio": 2.7317,
+    "actorPreset": {
+      "presetKey": "BG_CROWD_WALKER",
+      "defaultName": "Background Walker",
+      "actor_category": "MOBILE_BG",
+      "spawner_mode": "SINGLE",
+      "depth_plane": "NEAR_BG",
+      "defaultZ": 0.64,
+      "frame_count": 4,
+      "anim_fps": 5.5,
+      "glow_enabled": 0,
+      "light_color": "#d99b43",
+      "light_intensity": 0,
+      "emissive_path": null,
+      "direction_mode": "BOTH",
+      "walk_speed": 0.55,
+      "respawn_min_sec": 1.5,
+      "respawn_max_sec": 5,
+      "casts_reflection": 0,
+      "spawn_chance": 1,
+      "rain_behavior": "HIDE_IN_RAIN",
+      "min_crowd_tier": "SPARSE",
+      "allowed_times_of_day": [
+        "DAWN",
+        "SUNRISE",
+        "EARLY_MORNING",
+        "LATE_MORNING",
+        "NOON",
+        "EARLY_AFTERNOON",
+        "LATE_AFTERNOON",
+        "SUNSET",
+        "DUSK",
+        "EVENING"
+      ],
+      "allowed_weathers": null,
+      "required_world_tags": null,
+      "forbidden_world_tags": [
+        "TAG_CURFEW"
+      ],
+      "min_spirit_threat": null,
+      "max_spirit_threat": 60
+    }
+  }
+}

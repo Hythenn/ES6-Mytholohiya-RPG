@@ -34,16 +34,22 @@ export class UIManager {
     atmosphereRenderer,
     clockAndWeatherSys,
     audioSynth,
+    onGraphicsChanged = null,
   }) {
     this._appRootEl = appRootEl;
     this._stageEl = stageEl;
     this._atmosphereRenderer = atmosphereRenderer;
     this._clockAndWeatherSys = clockAndWeatherSys;
     this._audioSynth = audioSynth;
+    this._onGraphicsChanged = typeof onGraphicsChanged === 'function' ? onGraphicsChanged : null;
+    this._atmosphereRenderer?.setLightningCallback?.((strength) => {
+      this._audioSynth?.triggerThunderClap(strength);
+    });
 
     this._hasCompletedBootIntro = false;
     this._phase = 'IDLE'; // 'INTRO_FADE' | 'ATTRACT_READY' | 'MENU_OPEN' | 'QUIT_SCREEN'
     this._activePanel = null; // null | 'NEW_GAME' | 'LOAD_GAME' | 'OPTIONS' | 'QUIT_CONFIRM'
+    this._optionsCategory = 'AUDIO'; // 'AUDIO' | 'GRAPHICS'
     this._sandboxPreviewSnapshot = null;
     this._introTimerId = null;
     this._keyHandler = null;
@@ -58,6 +64,7 @@ export class UIManager {
     this._appRootEl.classList.toggle('is-title-mode', Boolean(isTitleMode));
     if (!isTitleMode) {
       this._cleanupTitleListeners();
+      this._audioSynth?.stopTitleAmbience();
     }
   }
 
@@ -126,14 +133,18 @@ export class UIManager {
     const promptEl = this._stageEl.querySelector('#title-continue-prompt');
     const curtainEl = this._stageEl.querySelector('#title-fade-curtain');
 
+    const titleSnapshot =
+      this._sandboxPreviewSnapshot ||
+      this._resolveTitleAtmosphere(defaultEnvironmentKey);
+
     // Mount the 2.5D Three.js scenery backdrop behind the title UI
     if (backdropEl && this._atmosphereRenderer) {
       this._atmosphereRenderer.mount(backdropEl);
-      const snapshot =
-        this._sandboxPreviewSnapshot ||
-        this._resolveTitleAtmosphere(defaultEnvironmentKey);
-      this._atmosphereRenderer.applySnapshot(snapshot, { immediate: true });
+      this._atmosphereRenderer.applySnapshot(titleSnapshot, { immediate: true });
     }
+
+    // Start procedural Title Screen soundscape tuned to active weather state
+    this._audioSynth?.startTitleAmbience(titleSnapshot);
 
     const revealMenu = () => {
       if (this._phase === 'MENU_OPEN') return;
@@ -274,6 +285,7 @@ export class UIManager {
       environmentKey: defaultEnvironmentKey || null,
       timeOfDayKey: TITLE_DEFAULT_TIME_KEY,
       weatherKey: TITLE_DEFAULT_WEATHER_KEY,
+      spriteDefaults: this._atmosphereRenderer?.getSpriteDefaults?.() || null,
     });
   }
 
@@ -284,8 +296,9 @@ export class UIManager {
     if (!snapshot) return;
     this._sandboxPreviewSnapshot = snapshot;
     const rootEl = this._stageEl?.querySelector('#title-screen-root');
-    if (rootEl && this._atmosphereRenderer) {
-      this._atmosphereRenderer.applySnapshot(snapshot);
+    if (rootEl) {
+      this._atmosphereRenderer?.applySnapshot(snapshot);
+      this._audioSynth?.setWeatherState(snapshot);
     }
   }
 
@@ -295,9 +308,10 @@ export class UIManager {
   clearSandboxPreview(defaultEnvironmentKey = null) {
     this._sandboxPreviewSnapshot = null;
     const rootEl = this._stageEl?.querySelector('#title-screen-root');
-    if (rootEl && this._atmosphereRenderer) {
+    if (rootEl) {
       const snapshot = this._resolveTitleAtmosphere(defaultEnvironmentKey);
-      this._atmosphereRenderer.applySnapshot(snapshot);
+      this._atmosphereRenderer?.applySnapshot(snapshot);
+      this._audioSynth?.setWeatherState(snapshot);
     }
   }
 
@@ -327,6 +341,7 @@ export class UIManager {
     if (this._atmosphereRenderer && !this._sandboxPreviewSnapshot) {
       const snapshot = this._resolveTitleAtmosphere(defaultEnvironmentKey);
       this._atmosphereRenderer.applySnapshot(snapshot);
+      this._audioSynth?.setWeatherState(snapshot);
     }
     return true;
   }
@@ -475,66 +490,244 @@ export class UIManager {
     });
   }
 
+  refreshOpenOptionsIfActive() {
+    if (this._activePanel !== 'OPTIONS' || !this._stageEl) return;
+    const subpanelEl = this._stageEl.querySelector('#title-subpanel');
+    const menuNavEl = this._stageEl.querySelector('#title-menu-nav');
+    if (subpanelEl && !subpanelEl.hidden && menuNavEl) {
+      this._renderOptionsPanel(subpanelEl, menuNavEl);
+    }
+  }
+
   _renderOptionsPanel(subpanelEl, menuNavEl) {
-    const current = this._audioSynth
+    const activeCat = this._optionsCategory === 'GRAPHICS' ? 'GRAPHICS' : 'AUDIO';
+    const currentAudio = this._audioSynth
       ? this._audioSynth.getSettings()
       : { music: 70, sfx: 80, ambience: 75 };
+    const currentGraphics = this._atmosphereRenderer?.getGraphicsSettings?.() || {
+      shadowQuality: 'HIGH',
+      antiAliasing: true,
+      lightingEffects: 'MEDIUM',
+      depthOfField: true,
+      atmosphericFog: 'MEDIUM',
+      surfaceReflections: true,
+    };
+
+    const renderSegRow = (label, settingKey, choices, currentValue) => `
+      <div class="title-field title-field-compact">
+        <span class="title-field-label">
+          <span>${escapeHtml(label)}</span>
+        </span>
+        <div class="title-seg-group" role="group" aria-label="${escapeHtml(label)}">
+          ${choices
+            .map(
+              ([val, text]) => `
+                <button
+                  type="button"
+                  class="title-seg-btn ${String(currentValue) === String(val) ? 'is-active' : ''}"
+                  data-gfx-key="${escapeHtml(settingKey)}"
+                  data-gfx-val="${escapeHtml(String(val))}"
+                >${escapeHtml(text)}</button>
+              `
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+
+    const bodyHtml =
+      activeCat === 'AUDIO'
+        ? `
+          <div class="title-options-body">
+            <div class="title-field">
+              <label class="title-field-label" for="opt-slider-music">
+                <span>Music</span>
+                <span class="title-field-value" id="opt-val-music">${currentAudio.music}%</span>
+              </label>
+              <input type="range" id="opt-slider-music" class="title-slider" min="0" max="100" step="1" value="${currentAudio.music}" />
+            </div>
+
+            <div class="title-field">
+              <label class="title-field-label" for="opt-slider-sfx">
+                <span>SFX</span>
+                <span class="title-field-value" id="opt-val-sfx">${currentAudio.sfx}%</span>
+              </label>
+              <input type="range" id="opt-slider-sfx" class="title-slider" min="0" max="100" step="1" value="${currentAudio.sfx}" />
+            </div>
+
+            <div class="title-field">
+              <label class="title-field-label" for="opt-slider-ambience">
+                <span>Ambience</span>
+                <span class="title-field-value" id="opt-val-ambience">${currentAudio.ambience}%</span>
+              </label>
+              <input type="range" id="opt-slider-ambience" class="title-slider" min="0" max="100" step="1" value="${currentAudio.ambience}" />
+            </div>
+          </div>
+        `
+        : `
+          <div class="title-options-body title-options-graphics-list">
+            ${renderSegRow(
+              'Shadow Quality',
+              'shadowQuality',
+              [
+                ['LOW', 'Low'],
+                ['MEDIUM', 'Medium'],
+                ['HIGH', 'High'],
+              ],
+              currentGraphics.shadowQuality
+            )}
+            ${renderSegRow(
+              'Anti-Aliasing',
+              'antiAliasing',
+              [
+                ['false', 'Off'],
+                ['true', 'On'],
+              ],
+              String(Boolean(currentGraphics.antiAliasing))
+            )}
+            ${renderSegRow(
+              'Bloom & Lighting Effects',
+              'lightingEffects',
+              [
+                ['OFF', 'Off'],
+                ['LOW', 'Low'],
+                ['MEDIUM', 'Medium'],
+                ['HIGH', 'High'],
+              ],
+              currentGraphics.lightingEffects
+            )}
+            ${renderSegRow(
+              'Depth of Field Blur',
+              'depthOfField',
+              [
+                ['false', 'Off'],
+                ['true', 'On'],
+              ],
+              String(Boolean(currentGraphics.depthOfField))
+            )}
+            ${renderSegRow(
+              'Atmospheric Fog',
+              'atmosphericFog',
+              [
+                ['LOW', 'Low'],
+                ['MEDIUM', 'Medium'],
+                ['HIGH', 'High'],
+              ],
+              currentGraphics.atmosphericFog
+            )}
+            ${renderSegRow(
+              'Surface Reflections',
+              'surfaceReflections',
+              [
+                ['false', 'Off'],
+                ['true', 'On'],
+              ],
+              String(Boolean(currentGraphics.surfaceReflections))
+            )}
+          </div>
+        `;
 
     subpanelEl.innerHTML = `
       <div class="title-subpanel-header">
         <h2 class="title-subpanel-title">Options</h2>
       </div>
 
-      <div class="title-field">
-        <label class="title-field-label" for="opt-slider-music">
-          <span>Music</span>
-          <span class="title-field-value" id="opt-val-music">${current.music}%</span>
-        </label>
-        <input type="range" id="opt-slider-music" class="title-slider" min="0" max="100" step="1" value="${current.music}" />
+      <div class="title-opt-tabs" role="tablist" aria-label="Options Categories">
+        <button
+          type="button"
+          role="tab"
+          aria-selected="${activeCat === 'AUDIO'}"
+          class="title-opt-tab ${activeCat === 'AUDIO' ? 'is-active' : ''}"
+          data-opt-cat="AUDIO"
+        >Audio</button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="${activeCat === 'GRAPHICS'}"
+          class="title-opt-tab ${activeCat === 'GRAPHICS' ? 'is-active' : ''}"
+          data-opt-cat="GRAPHICS"
+        >Graphics</button>
       </div>
 
-      <div class="title-field">
-        <label class="title-field-label" for="opt-slider-sfx">
-          <span>SFX</span>
-          <span class="title-field-value" id="opt-val-sfx">${current.sfx}%</span>
-        </label>
-        <input type="range" id="opt-slider-sfx" class="title-slider" min="0" max="100" step="1" value="${current.sfx}" />
-      </div>
-
-      <div class="title-field">
-        <label class="title-field-label" for="opt-slider-ambience">
-          <span>Ambience</span>
-          <span class="title-field-value" id="opt-val-ambience">${current.ambience}%</span>
-        </label>
-        <input type="range" id="opt-slider-ambience" class="title-slider" min="0" max="100" step="1" value="${current.ambience}" />
-      </div>
+      ${bodyHtml}
 
       <div class="title-subpanel-actions">
+        ${
+          activeCat === 'GRAPHICS'
+            ? `<button type="button" class="title-action-btn" id="title-opt-reset-gfx">Defaults</button>`
+            : ''
+        }
         <button type="button" class="title-action-btn" id="title-opt-close">Back</button>
       </div>
     `;
 
-    const bindSlider = (channel) => {
-      const slider = subpanelEl.querySelector(`#opt-slider-${channel}`);
-      const labelVal = subpanelEl.querySelector(`#opt-val-${channel}`);
-      if (!slider || !labelVal) return;
+    subpanelEl.querySelectorAll('[data-opt-cat]').forEach((tabBtn) => {
+      tabBtn.addEventListener('mouseenter', () => this._audioSynth?.playUiCue('hover'));
+      tabBtn.addEventListener('click', () => {
+        const nextCat = tabBtn.getAttribute('data-opt-cat');
+        if (nextCat && nextCat !== this._optionsCategory) {
+          this._optionsCategory = nextCat;
+          this._audioSynth?.playUiCue('select');
+          this._renderOptionsPanel(subpanelEl, menuNavEl);
+        }
+      });
+    });
 
-      slider.addEventListener('input', () => {
-        const val = Number(slider.value);
-        labelVal.textContent = `${val}%`;
-        this._audioSynth?.updateSettings({ [channel]: val });
+    if (activeCat === 'AUDIO') {
+      const bindSlider = (channel) => {
+        const slider = subpanelEl.querySelector(`#opt-slider-${channel}`);
+        const labelVal = subpanelEl.querySelector(`#opt-val-${channel}`);
+        if (!slider || !labelVal) return;
+
+        slider.addEventListener('input', () => {
+          const val = Number(slider.value);
+          labelVal.textContent = `${val}%`;
+          this._audioSynth?.updateSettings({ [channel]: val });
+        });
+
+        if (channel === 'sfx') {
+          slider.addEventListener('change', () => {
+            this._audioSynth?.playUiCue('select');
+          });
+        }
+      };
+
+      bindSlider('music');
+      bindSlider('sfx');
+      bindSlider('ambience');
+    } else {
+      subpanelEl.querySelectorAll('[data-gfx-key]').forEach((segBtn) => {
+        segBtn.addEventListener('mouseenter', () => {
+          if (!segBtn.classList.contains('is-active')) {
+            this._audioSynth?.playUiCue('hover');
+          }
+        });
+        segBtn.addEventListener('click', () => {
+          const key = segBtn.getAttribute('data-gfx-key');
+          const rawVal = segBtn.getAttribute('data-gfx-val');
+          if (!key) return;
+          const parsedVal =
+            rawVal === 'true' ? true : rawVal === 'false' ? false : rawVal;
+          const updated = this._atmosphereRenderer?.updateGraphicsSettings?.({
+            [key]: parsedVal,
+          });
+          this._audioSynth?.playUiCue('select');
+          if (updated) {
+            this._onGraphicsChanged?.(updated);
+          }
+          this._renderOptionsPanel(subpanelEl, menuNavEl);
+        });
       });
 
-      if (channel === 'sfx') {
-        slider.addEventListener('change', () => {
-          this._audioSynth?.playUiCue('select');
-        });
-      }
-    };
-
-    bindSlider('music');
-    bindSlider('sfx');
-    bindSlider('ambience');
+      subpanelEl.querySelector('#title-opt-reset-gfx')?.addEventListener('click', () => {
+        const updated = this._atmosphereRenderer?.resetGraphicsSettings?.();
+        this._audioSynth?.playUiCue('select');
+        if (updated) {
+          this._onGraphicsChanged?.(updated);
+        }
+        this._renderOptionsPanel(subpanelEl, menuNavEl);
+      });
+    }
 
     subpanelEl.querySelector('#title-opt-close').addEventListener('click', () => {
       this._closeSubpanel(menuNavEl, subpanelEl);
@@ -561,6 +754,7 @@ export class UIManager {
 
     subpanelEl.querySelector('#title-quit-confirm').addEventListener('click', () => {
       this._audioSynth?.playUiCue('back');
+      this._audioSynth?.stopTitleAmbience();
       this._closeSubpanel(menuNavEl, subpanelEl);
       this._phase = 'QUIT_SCREEN';
 

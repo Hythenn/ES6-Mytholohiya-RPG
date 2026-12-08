@@ -553,6 +553,102 @@
   color: var(--light-core);
 }
 
+/* Diegetic Category Tabs & Segmented Graphics Switches inside Options Sub-Panel */
+.title-opt-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.65rem;
+}
+
+.title-opt-tab {
+  padding: 0.42rem 0.7rem;
+  background-color: var(--bg-void);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  border-bottom: 2px solid var(--slate-dark);
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.title-opt-tab:hover,
+.title-opt-tab:focus-visible {
+  outline: none;
+  color: var(--text-primary);
+  border-color: var(--slate-mid);
+  background-color: var(--bg-surface);
+}
+
+.title-opt-tab.is-active {
+  background-color: var(--bg-surface);
+  color: var(--light-glow);
+  border-color: var(--border-brass);
+  border-bottom-color: var(--light-amber);
+  box-shadow: inset 0 0 12px rgba(217, 155, 67, 0.1);
+}
+
+.title-options-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.title-options-graphics-list {
+  gap: 0.68rem;
+  max-height: min(46vh, 330px);
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.title-field-compact {
+  gap: 0.32rem;
+}
+
+.title-seg-group {
+  display: flex;
+  align-items: stretch;
+  gap: 0.32rem;
+}
+
+.title-seg-btn {
+  flex: 1 1 0;
+  padding: 0.36rem 0.45rem;
+  background-color: var(--bg-void);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.title-seg-btn:hover,
+.title-seg-btn:focus-visible {
+  outline: none;
+  color: var(--text-primary);
+  border-color: var(--slate-mid);
+  background-color: var(--bg-surface);
+}
+
+.title-seg-btn.is-active {
+  background-color: var(--earth-dark);
+  color: var(--light-glow);
+  border-color: var(--light-amber);
+  box-shadow:
+    1px 1px 0 var(--bg-void),
+    inset 0 0 10px rgba(217, 155, 67, 0.14);
+}
+
 /* 3-Second Cinematic Fade Curtain (#0e0f12 deep void, never pure black) */
 .title-fade-curtain {
   position: fixed;

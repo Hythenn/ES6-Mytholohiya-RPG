@@ -293,13 +293,127 @@ export class ContentCrudService {
   }
 
   /**
-   * Create a new record in a table.
+   * Automatically generate the next opaque primary key for single-PK tables when omitted by UI forms.
+   * @param {string} tableName
+   * @param {Record<string, any>} [draftRecord={}]
+   * @returns {string|null}
+   */
+  generateNextPrimaryKey(tableName, draftRecord = {}) {
+    const prefixSpec = {
+      world_environments: { col: 'environment_key', prefix: 'ENV_', pad: 2 },
+      factions: { col: 'faction_id', prefix: 'FACTION_', pad: 2 },
+      story_arcs: { col: 'arc_id', prefix: 'ARC_', pad: 2 },
+      creatures: { col: 'creature_id', prefix: 'CRT_', pad: 3 },
+      items: { col: 'item_id', prefix: 'ITM_', pad: 3 },
+      character_backgrounds: { col: 'background_id', prefix: 'BG_', pad: 2 },
+      talents: { col: 'talent_id', prefix: 'TLT_', pad: 2 },
+      shrine_boons: { col: 'boon_id', prefix: 'BOON_', pad: 2 },
+      survival_conditions: { col: 'condition_id', prefix: 'COND_', pad: 2 },
+      encounters: { col: 'encounter_id', prefix: 'ENC_', pad: 3 },
+      faction_rivalries: { col: 'rivalry_id', prefix: 'RIV_', pad: 2 },
+      player_profiles: { col: 'profile_id', prefix: 'PROF_', pad: 2 },
+      character_runs: { col: 'run_id', prefix: 'RUN_', pad: 2 },
+    };
+
+    if (tableName === 'world_environment_layers') {
+      const envKey = String(draftRecord.environment_key || 'ENV_01').trim().toUpperCase();
+      const existing = new Set(
+        this._db
+          .query(`SELECT layer_id FROM world_environment_layers WHERE environment_key = ?;`, [envKey])
+          .map((r) => r.layer_id)
+      );
+      for (let i = 1; i < 9999; i++) {
+        const cand = `${envKey}_L${String(i).padStart(2, '0')}`;
+        if (!existing.has(cand)) return cand;
+      }
+      return `${envKey}_L99`;
+    }
+
+    if (tableName === 'world_environment_actors') {
+      const envKey = String(draftRecord.environment_key || 'ENV_01').trim().toUpperCase();
+      const existing = new Set(
+        this._db
+          .query(`SELECT actor_id FROM world_environment_actors WHERE environment_key = ?;`, [envKey])
+          .map((r) => r.actor_id)
+      );
+      for (let i = 1; i < 9999; i++) {
+        const cand = `${envKey}_A${String(i).padStart(2, '0')}`;
+        if (!existing.has(cand)) return cand;
+      }
+      return `${envKey}_A99`;
+    }
+
+    if (tableName === 'encounter_states') {
+      const encId = String(draftRecord.encounter_id || 'ENC_001').trim().toUpperCase();
+      const existing = new Set(
+        this._db
+          .query(`SELECT state_id FROM encounter_states WHERE encounter_id = ?;`, [encId])
+          .map((r) => r.state_id)
+      );
+      for (let i = 1; i < 999; i++) {
+        const cand = `${encId}_S${String(i).padStart(2, '0')}_NODE`;
+        if (!existing.has(cand)) return cand;
+      }
+      return `${encId}_S99_NODE`;
+    }
+
+    if (tableName === 'encounter_transitions') {
+      const srcId = String(draftRecord.source_state_id || 'ENC_001_S01_ENTRY').trim().toUpperCase();
+      const existing = new Set(
+        this._db
+          .query(`SELECT transition_id FROM encounter_transitions WHERE source_state_id = ?;`, [srcId])
+          .map((r) => r.transition_id)
+      );
+      for (let i = 1; i < 999; i++) {
+        const cand = `${srcId}_T${String(i).padStart(2, '0')}`;
+        if (!existing.has(cand)) return cand;
+      }
+      return `${srcId}_T99`;
+    }
+
+    if (tableName === 'run_inventory') {
+      const existing = new Set(
+        this._db.query(`SELECT instance_id FROM run_inventory;`).map((r) => r.instance_id)
+      );
+      for (let i = 1; i < 99999999; i++) {
+        const cand = String(i).padStart(8, '0');
+        if (!existing.has(cand)) return cand;
+      }
+      return '00000001';
+    }
+
+    const spec = prefixSpec[tableName];
+    if (!spec) return null;
+
+    const existing = new Set(
+      this._db.query(`SELECT ${spec.col} FROM ${tableName};`).map((r) => r[spec.col])
+    );
+    for (let i = 1; i < 99999; i++) {
+      const cand = `${spec.prefix}${String(i).padStart(spec.pad, '0')}`;
+      if (!existing.has(cand)) return cand;
+    }
+    return `${spec.prefix}${String(99).padStart(spec.pad, '0')}`;
+  }
+
+  /**
+   * Create a new record in a table. Automatically assigns opaque PK if omitted.
    * @param {string} tableName
    * @param {Record<string, any>} record
    */
   create(tableName, record) {
     const schema = this.getTableSchema(tableName);
-    const normalized = this.validateAndNormalize(tableName, record);
+    const prepared = { ...(record || {}) };
+    if (schema.primaryKeys.length === 1) {
+      const pkCol = schema.primaryKeys[0];
+      const rawPk = prepared[pkCol];
+      if (rawPk === null || rawPk === undefined || String(rawPk).trim() === '') {
+        const autoId = this.generateNextPrimaryKey(tableName, prepared);
+        if (autoId) {
+          prepared[pkCol] = autoId;
+        }
+      }
+    }
+    const normalized = this.validateAndNormalize(tableName, prepared);
 
     const colNames = schema.columns.map((c) => c.name);
     const placeholders = colNames.map(() => '?').join(', ');

@@ -295,6 +295,65 @@ export class DatabaseConnection {
   }
 
   /**
+   * Merge newly seeded static world_environment_actors rows from the disk seed DB
+   * into an already-persisted browser DB snapshot without overwriting other tables.
+   * @param {{ replaceEnvKeys?: string[] }} [opts]
+   * @returns {Promise<number>} Number of actor rows synced
+   */
+  async syncActorsFromSeedDb(opts = {}) {
+    this._assertReady();
+    const seedBytes = await this._fetchSeedDbBytes();
+    if (!seedBytes || !this._SQL) return 0;
+
+    let seedDb = null;
+    let synced = 0;
+    try {
+      seedDb = new this._SQL.Database(seedBytes);
+      const res = seedDb.exec('SELECT * FROM world_environment_actors;');
+      if (!res || res.length === 0) return 0;
+
+      const cols = res[0].columns;
+      const placeholders = cols.map(() => '?').join(', ');
+      const updateAssignments = cols
+        .filter((c) => c !== 'actor_id')
+        .map((c) => `${c} = excluded.${c}`)
+        .join(', ');
+      const upsertSql = `INSERT INTO world_environment_actors (${cols.join(', ')}) VALUES (${placeholders}) ON CONFLICT(actor_id) DO UPDATE SET ${updateAssignments};`;
+
+      const existingEnvs = new Set(
+        this.query('SELECT environment_key FROM world_environments;').map((r) => r.environment_key)
+      );
+      const replaceKeys = Array.isArray(opts.replaceEnvKeys) ? opts.replaceEnvKeys : [];
+
+      this.transaction(() => {
+        for (const ek of replaceKeys) {
+          if (existingEnvs.has(ek)) {
+            this.run('DELETE FROM world_environment_actors WHERE environment_key = ?;', [ek]);
+          }
+        }
+        for (const rowVals of res[0].values) {
+          const envIdx = cols.indexOf('environment_key');
+          const envKey = envIdx >= 0 ? rowVals[envIdx] : null;
+          if (envKey && !existingEnvs.has(envKey)) continue;
+          this.run(upsertSql, rowVals);
+          synced += 1;
+        }
+      });
+
+      if (synced > 0) {
+        await this.save();
+      }
+      return synced;
+    } catch {
+      return 0;
+    } finally {
+      if (seedDb) {
+        seedDb.close();
+      }
+    }
+  }
+
+  /**
    * Clear any browser-persisted snapshot and reload directly from the disk .sqlite file.
    * @returns {Promise<boolean>} True if loaded from disk .sqlite file, false if opened fresh empty
    */
@@ -337,7 +396,9 @@ export class DatabaseConnection {
         masterRow.sql &&
         (!masterRow.sql.includes('parent_layer_id') ||
           !masterRow.sql.includes('FG_NEAR') ||
-          !masterRow.sql.includes('flip_x'))
+          !masterRow.sql.includes('flip_x') ||
+          !masterRow.sql.includes('brightness') ||
+          !masterRow.sql.includes('opacity'))
       ) {
         const oldCols = new Set(
           this.query(`PRAGMA table_info(world_environment_layers);`).map((c) => c.name)
@@ -347,6 +408,8 @@ export class DatabaseConnection {
         const selFps = oldCols.has('anim_fps') ? 'anim_fps' : '6.0';
         const selGlow = oldCols.has('glow_enabled') ? 'glow_enabled' : '1';
         const selFlipX = oldCols.has('flip_x') ? 'flip_x' : '0';
+        const selBrightness = oldCols.has('brightness') ? 'brightness' : '50';
+        const selOpacity = oldCols.has('opacity') ? 'opacity' : '1.0';
         this._db.run(`DROP INDEX IF EXISTS idx_world_env_layers_env_sort;`);
         this._db.run(`ALTER TABLE world_environment_layers RENAME TO _old_world_env_layers;`);
         const createLayerDdl = SCHEMA_DDL.find((d) =>
@@ -361,7 +424,7 @@ export class DatabaseConnection {
             layer_id, environment_key, parent_layer_id, display_name, depth_plane,
             z_depth, x_offset, y_offset, scale, sort_order, sprite_path,
             emissive_path, glow_enabled, frame_count, anim_fps, light_color,
-            light_intensity, sway_factor, casts_reflection, flip_x, allowed_times_of_day,
+            light_intensity, sway_factor, casts_reflection, flip_x, brightness, opacity, allowed_times_of_day,
             allowed_weathers, required_world_tags, forbidden_world_tags, is_enabled,
             schema_status, dev_notes
           )
@@ -406,7 +469,7 @@ export class DatabaseConnection {
               ELSE emissive_path
             END,
             ${selGlow}, ${selFrame}, ${selFps}, light_color,
-            light_intensity, sway_factor, casts_reflection, ${selFlipX}, allowed_times_of_day,
+            light_intensity, sway_factor, casts_reflection, ${selFlipX}, ${selBrightness}, ${selOpacity}, allowed_times_of_day,
             allowed_weathers, required_world_tags, forbidden_world_tags, is_enabled,
             schema_status, dev_notes
           FROM _old_world_env_layers;

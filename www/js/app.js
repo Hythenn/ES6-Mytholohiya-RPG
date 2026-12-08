@@ -47,6 +47,12 @@ async function bootstrap() {
 
   const db = new DatabaseConnection({ storageAdapter });
   await db.init();
+  if (typeof localStorage !== 'undefined' && localStorage.getItem('mytholohiya_title_actors_v2') !== '1') {
+    const syncedActors = await db.syncActorsFromSeedDb({ replaceEnvKeys: ['ENV_01'] });
+    if (syncedActors > 0) {
+      localStorage.setItem('mytholohiya_title_actors_v2', '1');
+    }
+  }
 
   const fkPragma = db.getForeignKeysPragma();
   const tableCount = db.listTables().length;
@@ -131,6 +137,13 @@ async function bootstrap() {
     atmosphereRenderer,
     clockAndWeatherSys,
     audioSynth,
+    onGraphicsChanged: (settings) => {
+      channel?.postMessage({
+        type: 'GRAPHICS_SETTINGS_UPDATED',
+        source: 'game',
+        settings,
+      });
+    },
   });
   const subtleDevToolsEl = document.getElementById('devtools-subtle-trigger');
   if (subtleDevToolsEl) {
@@ -390,6 +403,12 @@ async function bootstrap() {
         }
       } else if (msg.type === 'SPRITE_DEFAULTS_UPDATED' && msg.defaults) {
         atmosphereRenderer.setSpriteDefaults(msg.defaults);
+      } else if (msg.type === 'GRAPHICS_CALIBRATION_UPDATED' && msg.calibration) {
+        atmosphereRenderer.updateGraphicsCalibration(msg.calibration, { persist: true });
+        uiManager.refreshOpenOptionsIfActive();
+      } else if (msg.type === 'GRAPHICS_SETTINGS_UPDATED' && msg.settings) {
+        atmosphereRenderer.updateGraphicsSettings(msg.settings, { persist: false });
+        uiManager.refreshOpenOptionsIfActive();
       }
     };
   }
